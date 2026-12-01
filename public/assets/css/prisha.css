@@ -554,6 +554,10 @@ td.text-end .table-actions {
 .stat-tile.tile-amber   { background: linear-gradient(135deg, #D98324 0%, #F5B759 100%); }
 .stat-tile.tile-violet  { background: linear-gradient(135deg, #5B4B9B 0%, #8E7CD6 100%); }
 .stat-tile.tile-rose    { background: linear-gradient(135deg, #C0392B 0%, #EF7A6B 100%); }
+/* The two sale tiles. Deeper than the six activity accents on purpose: the
+   money figures should carry more weight than the counts beside them. */
+.stat-tile.tile-indigo  { background: linear-gradient(135deg, #2F3486 0%, #5F66D4 100%); }
+.stat-tile.tile-plum    { background: linear-gradient(135deg, #7A2E6B 0%, #B85BA6 100%); }
 
 /* ----------------------------------------------------------------- badges */
 

@@ -24,7 +24,10 @@ interface CallLogRepositoryInterface extends RepositoryInterface
      */
     public function streamMatching(array $filters = []): LazyCollection;
 
-    /** Totals for the report header, plus a breakdown by status. */
+    /**
+     * Totals for the report header, plus a breakdown by status and
+     * `sales_amount` — boxes × quoted cost over every product line in range.
+     */
     public function summary(array $filters): array;
 
     /** Calls per day, `YYYY-MM-DD => count`, days with rows only. */

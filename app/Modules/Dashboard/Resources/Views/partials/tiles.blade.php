@@ -8,7 +8,9 @@
 --}}
 <div class="row g-3">
     @foreach($tiles as $tile)
-    <div class="col-md-6 col-xl-4 col-xxl-2">
+    {{-- Four to a row on a wide screen, not six: the two sale tiles carry a
+         rupee figure that needs the width, and eight tiles split evenly. --}}
+    <div class="col-md-6 col-xl-4 col-xxl-3">
         <a class="text-decoration-none" href="{{ route($tile['route']) }}">
             <div class="card stat-tile tile-{{ $tile['colour'] ?? 'teal' }} h-100 mb-0">
                 <div class="card-body p-3">

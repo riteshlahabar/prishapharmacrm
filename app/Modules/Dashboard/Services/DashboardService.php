@@ -2,6 +2,7 @@
 
 namespace App\Modules\Dashboard\Services;
 
+use App\Core\Support\Money;
 use App\Modules\Attendance\Models\Attendance;
 use App\Modules\Attendance\Services\Contracts\AttendanceServiceInterface;
 use App\Modules\Calls\Enums\CallStatus;
@@ -197,6 +198,36 @@ class DashboardService implements DashboardServiceInterface
                 'icon' => 'message-square',
                 'colour' => 'rose',
                 'route' => 'messages.index',
+            ];
+        }
+
+        // The money, last and together: the two sides of the same question,
+        // so they read as a pair rather than hiding one in the activity
+        // counters. Both are shortened to fit the tile (₹12.35 L) with the
+        // exact figure on the sub-line, and both count every product line in
+        // the period — the amount beside "Visits" or "Calls" has to agree
+        // with the number of rows those tiles counted.
+        if ($can['visits'] && $visits !== null) {
+            $tiles[] = [
+                'label' => 'MR Sale',
+                'value' => Money::short($visits['sales_amount']),
+                'sub' => Money::format($visits['sales_amount']).' over '
+                    .$visits['total'].' '.Str::plural('visit', $visits['total']),
+                'icon' => 'shopping-bag',
+                'colour' => 'indigo',
+                'route' => 'visits.index',
+            ];
+        }
+
+        if ($can['calls'] && $calls !== null) {
+            $tiles[] = [
+                'label' => 'Telecaller Sale',
+                'value' => Money::short($calls['sales_amount']),
+                'sub' => Money::format($calls['sales_amount']).' over '
+                    .$calls['total'].' '.Str::plural('call', $calls['total']),
+                'icon' => 'shopping-cart',
+                'colour' => 'plum',
+                'route' => 'calls.index',
             ];
         }
 

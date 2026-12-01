@@ -9,6 +9,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Every `visits` query in the application lives here.
@@ -202,6 +203,14 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
             'persons' => $base()->distinct()->count('person_id'),
             'mrs' => $base()->distinct()->count('mr_id'),
             'geotagged' => $base()->whereNotNull('latitude')->count(),
+            // What the reps sold over these visits: boxes × the cost quoted on
+            // the day, custom lines included. A join and not `withSum`, so a
+            // visit carrying no order costs nothing and the filters above
+            // still decide which rows are in. Aliased because the pivot
+            // carries an `id` and timestamps of its own.
+            'sales_amount' => (float) $base()
+                ->join('visit_products as vp', 'vp.visit_id', '=', 'visits.id')
+                ->sum(DB::raw('vp.box_qty * vp.unit_cost')),
             'by_purpose' => $base()
                 ->groupBy('purpose')
                 ->selectRaw('purpose, count(*) as total')

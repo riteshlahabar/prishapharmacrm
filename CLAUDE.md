@@ -44,12 +44,8 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   client address (`history/2026-12-clients.md`), and **Region retired** —
   commented out, not deleted (`history/2026-12-region-retired.md`).
 
-`2026-12-01` **Import / export** .csv/.xlsx/.xls (adds
-  `phpoffice/phpspreadsheet`): clients + products both ways, call report out
-  only. Mechanics in `app/Core/Support/Sheet/`; per module a `*SheetColumns`
-  list drives export, import **and** template. Exports reuse the list's
-  `*ForUser` clamp; imports upsert on mobile / name, reporting per row. Five
-  new permissions — **re-run the Access seeders**. `docs/import-export.md`.
+`2026-12-01` **Import / export** .csv/.xlsx/.xls — rotated out to
+  `history/2026-12-import-export.md`; mechanics in `docs/import-export.md`.
 
 `2026-12-01` **Visit address**: lat/long reverse geocoded by **keyless OSM
   Nominatim** (`app/Core/Support/Geo/`) into `visits.location_address`,
@@ -63,6 +59,10 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   contract, custom → own amount), rules once in
   `Requests/Concerns/BuildsProductLines`. API adds `is_custom`; panel + app
   badge it **Custom**. `visit-custom-lines.md`.
+`2026-12-01` **MR Sale + Telecaller Sale tiles**: `summary()` on both repos
+  gained `sales_amount` (boxes × quoted cost, custom lines in); two tiles
+  gated like Visits / Calls, rupees via new `app/Core/Support/Money.php`
+  (Indian grouping, `short()` for the tile). Tiles now 4 to a wide row.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

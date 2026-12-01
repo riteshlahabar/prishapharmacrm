@@ -14,7 +14,10 @@ interface VisitRepositoryInterface extends RepositoryInterface
 {
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator;
 
-    /** Totals for the report header, plus a breakdown by purpose. */
+    /**
+     * Totals for the report header, plus a breakdown by purpose and
+     * `sales_amount` — boxes × quoted cost over every product line in range.
+     */
     public function summary(array $filters): array;
 
     /** Visits per day, `YYYY-MM-DD => count`, days with rows only. */

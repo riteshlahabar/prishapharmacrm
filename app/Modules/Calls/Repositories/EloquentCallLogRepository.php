@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
@@ -133,6 +134,12 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
             'telecallers' => $base()->distinct()->count('telecaller_id'),
             'converted' => $base()->where('status', 'converted')->count(),
             'follow_ups_open' => $base()->whereNotNull('follow_up_at')->whereNull('follow_up_done_at')->count(),
+            // The call-side twin of `visits.sales_amount`: boxes × the cost
+            // quoted on the call. Every line counts, converted or not — the
+            // figure is meant to sit beside `total` and agree with it.
+            'sales_amount' => (float) $base()
+                ->join('call_log_products as clp', 'clp.call_log_id', '=', 'call_logs.id')
+                ->sum(DB::raw('clp.box_qty * clp.unit_cost')),
             'by_status' => $base()
                 ->groupBy('status')
                 ->selectRaw('status, count(*) as total')
