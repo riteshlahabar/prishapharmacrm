@@ -65,7 +65,7 @@ class ReportService implements ReportServiceInterface
     public function mrPerformance(User $viewer, array $filters): array
     {
         $range = $this->range($filters);
-        $reps = $this->repsVisibleTo($viewer);
+        $reps = $this->matchingSearch($this->repsVisibleTo($viewer), $filters['search'] ?? null);
 
         $presence = $this->attendance->perMrSummaryForUser($viewer, $range);
         $visits = $this->visits->perMrSummaryForUser($viewer, $range);
@@ -437,6 +437,44 @@ class ReportService implements ReportServiceInterface
             // A hand-edited query string is not worth a 500 on a report.
             return null;
         }
+    }
+
+    /**
+     * Narrow a list of people to those whose name or mobile contains the
+     * term. The lists are already in memory and small (a company's reps), so
+     * this filters here rather than adding a second query; punctuation is
+     * stripped from both sides of the mobile match, and either side may be
+     * the longer one, so "98765 43210", "+91-9876543210" and "9876543210"
+     * all find the rep stored as "9876543210".
+     *
+     * @param  EloquentCollection<int, User>  $people
+     * @return EloquentCollection<int, User>
+     */
+    private function matchingSearch(EloquentCollection $people, ?string $term): EloquentCollection
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $people;
+        }
+
+        $digits = preg_replace('/\D+/', '', $term);
+
+        return $people->filter(function (User $person) use ($term, $digits) {
+            if (stripos((string) $person->name, $term) !== false) {
+                return true;
+            }
+
+            $mobile = preg_replace('/\D+/', '', (string) $person->mobile);
+
+            if ($digits === '' || $mobile === '') {
+                return false;
+            }
+
+            // A number typed with a country code is longer than the stored
+            // one, so the longer side may be either.
+            return str_contains($mobile, $digits) || str_contains($digits, $mobile);
+        })->values();
     }
 
     /** Whole percent, or null when there is nothing to divide by. */

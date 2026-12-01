@@ -65,6 +65,24 @@ class ReportPanelTest extends TestCase
             ->assertSee('Attendance register');
     }
 
+    public function test_the_mr_report_can_be_searched_by_name_or_mobile(): void
+    {
+        $region = Region::factory()->create();
+        $this->mr($region, ['name' => 'Rakesh Pawar', 'mobile' => '9800000011']);
+        $this->mr($region, ['name' => 'Sunita Kale', 'mobile' => '9700000022']);
+
+        $names = fn (string $query) => array_column(
+            $this->actingAs($this->admin())->get("/reports/mr?search={$query}")
+                ->assertOk()->viewData('data')['rows'],
+            'name',
+        );
+
+        $this->assertSame(['Rakesh Pawar'], $names('rakesh'));
+        // Punctuation and spacing in the typed number must not matter.
+        $this->assertSame(['Sunita Kale'], $names('+91-9700000022'));
+        $this->assertSame([], $names('9999999999'));
+    }
+
     public function test_an_unknown_report_is_not_found(): void
     {
         $this->actingAs($this->admin())->get('/reports/not-a-report')->assertNotFound();

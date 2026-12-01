@@ -45,11 +45,12 @@
     </div>
     --}}
 
-    @if($slug === 'coverage')
+    @if(in_array($slug, ['coverage', 'mr'], true))
     <div class="col-md-3">
         <label class="form-label f-light" for="search">Search</label>
         <input class="form-control" id="search" type="search" name="search"
-               value="{{ $filters['search'] ?? '' }}" placeholder="Client name or city">
+               value="{{ $filters['search'] ?? '' }}"
+               placeholder="{{ $slug === 'mr' ? 'MR name or mobile number' : 'Client name or city' }}">
     </div>
     @endif
 

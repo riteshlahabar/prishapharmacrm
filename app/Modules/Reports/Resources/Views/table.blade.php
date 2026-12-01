@@ -103,6 +103,8 @@
                                         <td class="text-center py-4" colspan="{{ max(count($definition['columns']), 1) }}">
                                             @if($slug === 'coverage')
                                                 Nothing neglected — every contact in scope was visited or called inside the window.
+                                            @elseif($slug === 'mr' && ($filters['search'] ?? '') !== '')
+                                                No MR matches "{{ $filters['search'] }}" — check the name or mobile number.
                                             @else
                                                 No data for this period.
                                             @endif
