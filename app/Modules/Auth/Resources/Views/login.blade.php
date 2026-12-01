@@ -30,7 +30,7 @@
                                 @csrf
 
                                 <h4>Sign in to Prisha Pharma</h4>
-                                <p>Admins and telecallers only — medical reps use the MR app.</p>
+                                <p>Admins and telecallers only — MRs use the MR app.</p>
 
                                 @if($errors->any())
                                 <div class="alert alert-danger" role="alert">

@@ -171,7 +171,7 @@ class ClientSheetImporter extends RowImporter implements ClientSheetImporterInte
         $user = $this->users->findActiveOfRoleByEmail($role, $email);
 
         if ($user === null) {
-            $noun = $role === UserRole::Mr ? 'medical rep' : 'telecaller';
+            $noun = $role === UserRole::Mr ? 'MR' : 'telecaller';
 
             throw new RuntimeException("No active {$noun} has the e-mail {$email}.");
         }

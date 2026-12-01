@@ -32,7 +32,7 @@ class AssigneeController extends Controller
     {
         return ApiResponse::success(
             $this->picker(UserRole::Mr),
-            'Medical reps loaded.',
+            'MRs loaded.',
         );
     }
 

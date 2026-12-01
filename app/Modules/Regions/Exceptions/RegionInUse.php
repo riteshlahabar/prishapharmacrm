@@ -14,7 +14,7 @@ class RegionInUse extends RuntimeException
     {
         $parts = [];
 
-        foreach (['mrs' => 'medical rep', 'telecallers' => 'telecaller', 'persons' => 'person'] as $key => $noun) {
+        foreach (['mrs' => 'MR', 'telecallers' => 'telecaller', 'persons' => 'person'] as $key => $noun) {
             if (($n = $counts[$key] ?? 0) > 0) {
                 $parts[] = $n.' '.$noun.($n === 1 ? '' : 's');
             }

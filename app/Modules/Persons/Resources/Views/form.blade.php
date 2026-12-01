@@ -129,7 +129,7 @@
                             --}}
 
                             <div class="col-md-4">
-                                <label class="form-label" for="assigned_mr_id">Medical rep</label>
+                                <label class="form-label" for="assigned_mr_id">MR</label>
                                 <select class="form-select @error('assigned_mr_id') is-invalid @enderror"
                                         id="assigned_mr_id" name="assigned_mr_id">
                                     <option value="">— Unassigned —</option>

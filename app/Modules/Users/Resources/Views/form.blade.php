@@ -129,7 +129,7 @@
                                 <div class="form-text">
                                     {{ $multipleRegions
                                         ? 'Ctrl/Cmd-click to pick several. A telecaller sees only clients in these regions.'
-                                        : 'The territory this medical rep covers.' }}
+                                        : 'The territory this MR covers.' }}
                                 </div>
                             </div>
                             --}}

@@ -24,10 +24,10 @@ final class ReportDefinition
     {
         return [
             'mr' => [
-                'title' => 'Medical rep performance',
+                'title' => 'MR performance',
                 'blurb' => 'Presence, visits and coverage per rep for the period.',
                 'columns' => [
-                    'name' => ['label' => 'Medical Rep'],
+                    'name' => ['label' => 'MR'],
                     // 'region' => ['label' => 'Region'], // region retired
                     'days_present' => ['label' => 'Days present', 'numeric' => true],
                     'hours' => ['label' => 'Hours', 'numeric' => true],

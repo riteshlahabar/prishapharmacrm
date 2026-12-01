@@ -73,7 +73,7 @@ class StorePersonRequest extends FormRequest
             ...$this->addressMessages(),
             'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
             'type.exists' => 'The selected client type no longer exists.',
-            'assigned_mr_id.exists' => 'The selected medical rep is not a medical rep.',
+            'assigned_mr_id.exists' => 'The selected user is not an MR.',
             'assigned_telecaller_id.exists' => 'The selected telecaller is not a telecaller.',
         ];
     }

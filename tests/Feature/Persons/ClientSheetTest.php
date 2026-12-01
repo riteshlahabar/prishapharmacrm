@@ -181,7 +181,7 @@ class ClientSheetTest extends TestCase
         ])]);
 
         $this->assertStringContainsString(
-            'No active medical rep',
+            'No active MR',
             session('import_report')['failures'][0]['message'],
         );
         $this->assertDatabaseMissing('persons', ['mobile' => '9876500008']);

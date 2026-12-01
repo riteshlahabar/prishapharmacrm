@@ -69,7 +69,7 @@
                                         <th>#</th>
                                         <th>Name</th>
                                         <th>Code</th>
-                                        <th>Medical Reps</th>
+                                        <th>MRs</th>
                                         <th>Telecallers</th>
                                         <th>Clients</th>
                                         <th>Status</th>

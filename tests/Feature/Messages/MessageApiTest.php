@@ -79,7 +79,7 @@ class MessageApiTest extends TestCase
             'body' => 'Body',
         ])
             ->assertStatus(422)
-            ->assertJsonPath('errors.to_user_id.0', 'That medical rep is not one you can write to.');
+            ->assertJsonPath('errors.to_user_id.0', 'That MR is not one you can write to.');
     }
 
     /**

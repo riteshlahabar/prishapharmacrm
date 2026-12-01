@@ -22,8 +22,8 @@ class MrController extends UserCrudController
     protected function titles(): array
     {
         return [
-            'singular' => 'Medical Rep',
-            'plural' => 'Medical Reps',
+            'singular' => 'MR',
+            'plural' => 'MRs',
         ];
     }
 }

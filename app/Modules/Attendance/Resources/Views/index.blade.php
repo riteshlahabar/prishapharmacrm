@@ -31,7 +31,7 @@
                             {{ $summary['rows'] }} record(s) ·
                             {{ $summary['on_duty'] }} still on duty ·
                             {{ $summary['completed'] }} completed.
-                            Times are set by the server when the rep taps the button.
+                            Times are set by the server when the MR taps the button.
                         </span>
                     </div>
 
@@ -48,9 +48,9 @@
                                        value="{{ $filters['date_to'] ?? '' }}">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label f-light" for="mr_id">Medical rep</label>
+                                <label class="form-label f-light" for="mr_id">MR</label>
                                 <select class="form-select" id="mr_id" name="mr_id">
-                                    <option value="">All reps</option>
+                                    <option value="">All MRs</option>
                                     @foreach($mrOptions as $mr)
                                         <option value="{{ $mr->id }}" @selected((string) ($filters['mr_id'] ?? '') === (string) $mr->id)>
                                             {{ $mr->name }}
@@ -92,7 +92,7 @@
                                 <thead>
                                     <tr>
                                         <th>Date</th>
-                                        <th>Medical Rep</th>
+                                        <th>MR</th>
                                         {{-- <th>Region</th> region retired --}}
                                         <th>Check in</th>
                                         <th>Check out</th>

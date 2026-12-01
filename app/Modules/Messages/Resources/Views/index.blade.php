@@ -64,7 +64,7 @@
                             <div class="col-md-3">
                                 <label class="form-label f-light" for="to_user_id">Recipient</label>
                                 <select class="form-select" id="to_user_id" name="to_user_id">
-                                    <option value="">All reps</option>
+                                    <option value="">All MRs</option>
                                     @foreach($mrOptions as $mr)
                                         <option value="{{ $mr->id }}"
                                             @selected((string) ($filters['to_user_id'] ?? '') === (string) $mr->id)>

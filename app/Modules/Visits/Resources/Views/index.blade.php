@@ -30,7 +30,7 @@
                         <span class="f-light">
                             {{ $summary['total'] }} visit(s) ·
                             {{ $summary['persons'] }} client(s) ·
-                            {{ $summary['mrs'] }} rep(s) ·
+                            {{ $summary['mrs'] }} MR(s) ·
                             {{ $summary['geotagged'] }} with a location
                             {{-- "your regions only" — region retired --}}
                         </span>
@@ -71,9 +71,9 @@
                                        value="{{ $filters['date_to'] ?? '' }}">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label f-light" for="mr_id">Medical rep</label>
+                                <label class="form-label f-light" for="mr_id">MR</label>
                                 <select class="form-select" id="mr_id" name="mr_id">
-                                    <option value="">All reps</option>
+                                    <option value="">All MRs</option>
                                     @foreach($mrOptions as $mr)
                                         <option value="{{ $mr->id }}" @selected((string) ($filters['mr_id'] ?? '') === (string) $mr->id)>
                                             {{ $mr->name }}
@@ -108,7 +108,7 @@
                             <div class="col-md-5 mt-3">
                                 <input class="form-control" type="search" name="search"
                                        value="{{ $filters['search'] ?? '' }}"
-                                       placeholder="Search client, rep or notes">
+                                       placeholder="Search client, MR or notes">
                             </div>
                             <div class="col-12 mt-3">
                                 <div class="form-check form-check-inline">
@@ -129,7 +129,7 @@
                                     <tr>
                                         <th>Date</th>
                                         <th>Client</th>
-                                        <th>Medical Rep</th>
+                                        <th>MR</th>
                                         <th>Purpose</th>
                                         <th>In</th>
                                         <th>Out</th>

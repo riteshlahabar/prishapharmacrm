@@ -94,7 +94,7 @@
                                 --}}
                                 <div class="col-md-2">
                                     <select class="form-select" name="assigned_mr_id">
-                                        <option value="">All reps</option>
+                                        <option value="">All MRs</option>
                                         @foreach($mrOptions as $mr)
                                             <option value="{{ $mr->id }}" @selected((string) ($filters['assigned_mr_id'] ?? '') === (string) $mr->id)>
                                                 {{ $mr->name }}
@@ -140,7 +140,7 @@
                                         <th>Mobile</th>
                                         <th>City</th>{{-- state + pincode below it --}}
                                         {{-- <th>Region</th> region retired --}}
-                                        <th>Medical Rep</th>
+                                        <th>MR</th>
                                         <th>Telecaller</th>
                                         <th>Status</th>
                                         <th class="text-end">Actions</th>

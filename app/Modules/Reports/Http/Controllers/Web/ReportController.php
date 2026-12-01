@@ -89,7 +89,7 @@ class ReportController extends Controller
         // 'Region' sat between the rep and the first day until region was
         // retired; `attendanceRegister` no longer puts one on a row.
         $headings = array_merge(
-            ['Medical Rep'],
+            ['MR'],
             array_map(fn (array $day) => $day['date'], $data['days']),
             ['Present', 'Absent'],
         );

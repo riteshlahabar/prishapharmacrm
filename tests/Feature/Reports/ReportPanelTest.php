@@ -59,7 +59,7 @@ class ReportPanelTest extends TestCase
     {
         $this->actingAs($this->admin())->get('/reports')
             ->assertOk()
-            ->assertSee('Medical rep performance')
+            ->assertSee('MR performance')
             ->assertSee('Telecaller performance')
             ->assertSee('Coverage gaps')
             ->assertSee('Attendance register');

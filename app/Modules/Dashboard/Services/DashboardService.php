@@ -234,7 +234,7 @@ class DashboardService implements DashboardServiceInterface
 
         if ($can['attendance']) {
             $charts['attendance'] = [
-                'name' => 'Reps present',
+                'name' => 'MRs present',
                 'data' => $this->fill($this->attendance->trendForUser($user, $range), $labels),
             ];
         }

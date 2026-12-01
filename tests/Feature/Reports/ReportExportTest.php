@@ -60,7 +60,7 @@ class ReportExportTest extends TestCase
         $heading = strtok(ltrim($body, "\xEF\xBB\xBF"), "\n");
 
         // 'Region' was dropped from the rep report's columns with region.
-        foreach (['Medical Rep', 'Days present', 'Visits', 'Coverage'] as $label) {
+        foreach (['MR', 'Days present', 'Visits', 'Coverage'] as $label) {
             $this->assertStringContainsString($label, $heading);
         }
     }

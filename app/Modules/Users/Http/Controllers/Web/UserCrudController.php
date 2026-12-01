@@ -36,7 +36,7 @@ abstract class UserCrudController extends Controller
     /** Resource route name, e.g. `mrs` — used for every redirect and link. */
     abstract protected function routeName(): string;
 
-    /** ['singular' => 'Medical Rep', 'plural' => 'Medical Reps'] */
+    /** ['singular' => 'MR', 'plural' => 'MRs'] */
     abstract protected function titles(): array;
 
     public function index(Request $request): View

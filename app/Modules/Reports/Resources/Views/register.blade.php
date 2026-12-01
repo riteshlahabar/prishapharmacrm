@@ -31,7 +31,7 @@
                         <span class="f-light">
                             {{ \Illuminate\Support\Carbon::parse($filters['date_from'])->format('d M Y') }}
                             to {{ \Illuminate\Support\Carbon::parse($filters['date_to'])->format('d M Y') }}
-                            · {{ $data['totals']['reps'] }} rep(s) over {{ $data['totals']['days'] }} day(s)
+                            · {{ $data['totals']['reps'] }} MR(s) over {{ $data['totals']['days'] }} day(s)
                             {{-- · your regions only — region retired --}}
                         </span>
                     </div>
@@ -49,7 +49,7 @@
                             <table class="table table-bordered table-sm align-middle">
                                 <thead>
                                     <tr>
-                                        <th style="min-width:160px">Medical Rep</th>
+                                        <th style="min-width:160px">MR</th>
                                         @foreach($data['days'] as $day)
                                             <th class="text-center p-1" title="{{ $day['date'] }}">
                                                 <span class="d-block f-light" style="font-size:10px">{{ $day['dow'] }}</span>
@@ -82,7 +82,7 @@
                                     @empty
                                     <tr>
                                         <td class="text-center py-4" colspan="{{ count($data['days']) + 3 }}">
-                                            No medical reps in scope.
+                                            No MRs in scope.
                                         </td>
                                     </tr>
                                     @endforelse

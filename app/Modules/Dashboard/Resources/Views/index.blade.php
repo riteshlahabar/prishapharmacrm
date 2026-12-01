@@ -107,8 +107,8 @@
             <div class="col-xl-6">
                 <div class="card">
                     <div class="card-header pb-0">
-                        <h5>Reps present</h5>
-                        <span class="f-light">Distinct reps who checked in, per day</span>
+                        <h5>MRs present</h5>
+                        <span class="f-light">Distinct MRs who checked in, per day</span>
                     </div>
                     <div class="card-body">
                         <div id="chart-attendance"></div>
@@ -121,7 +121,7 @@
             <div class="col-xl-6">
                 <div class="card">
                     <div class="card-header pb-0">
-                        <h5>Visits by rep</h5>
+                        <h5>Visits by MR</h5>
                         <span class="f-light">Busiest first, top {{ count($data['charts']['visits_by_mr']['labels']) }}</span>
                     </div>
                     <div class="card-body">

@@ -18,7 +18,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin => 'Admin',
-            self::Mr => 'Medical Representative',
+            self::Mr => 'MR',
             self::Telecaller => 'Telecaller',
         };
     }

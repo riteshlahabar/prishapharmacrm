@@ -50,7 +50,7 @@ class SendMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'to_user_id.*' => 'That medical rep is not one you can write to.',
+            'to_user_id.*' => 'That MR is not one you can write to.',
             'person_id.exists' => 'That client no longer exists.',
             'call_log_id.exists' => 'That call is not one of yours.',
         ];
@@ -80,7 +80,7 @@ class SendMessageRequest extends FormRequest
 
             if ($sender === null
                 || ! app(MessageServiceInterface::class)->canSendTo($sender, (int) $value, $this->input('person_id'))) {
-                $fail('That medical rep is not one you can write to.');
+                $fail('That MR is not one you can write to.');
             }
         };
     }

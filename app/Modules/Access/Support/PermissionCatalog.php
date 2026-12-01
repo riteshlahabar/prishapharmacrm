@@ -29,7 +29,7 @@ final class PermissionCatalog
             'persons' => ['label' => 'Clients', 'abilities' => ['view', 'create', 'update', 'delete', 'import', 'export']],
             'client_types' => ['label' => 'Client Types', 'abilities' => ['view', 'create', 'update', 'delete']],
             'products' => ['label' => 'Products', 'abilities' => ['view', 'create', 'update', 'delete', 'import', 'export']],
-            'mrs' => ['label' => 'Medical Reps', 'abilities' => ['view', 'create', 'update', 'delete']],
+            'mrs' => ['label' => 'MRs', 'abilities' => ['view', 'create', 'update', 'delete']],
             'telecallers' => ['label' => 'Telecallers', 'abilities' => ['view', 'create', 'update', 'delete']],
             'attendance' => ['label' => 'Attendance', 'abilities' => ['view']],
             'visits' => ['label' => 'Visits', 'abilities' => ['view', 'create', 'update', 'delete']],

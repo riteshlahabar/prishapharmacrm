@@ -180,7 +180,7 @@
                     </a>
                     <ul class="sidebar-submenu">
                         <li><a href="{{ route('reports.index') }}">All Reports</a></li>
-                        <li><a href="{{ route('reports.show', 'mr') }}">Medical Reps</a></li>
+                        <li><a href="{{ route('reports.show', 'mr') }}">MRs</a></li>
                         <li><a href="{{ route('reports.show', 'telecaller') }}">Telecallers</a></li>
                         <li><a href="{{ route('reports.show', 'coverage') }}">Coverage Gaps</a></li>
                         {{-- <li><a href="{{ route('reports.show', 'region') }}">Regions</a></li> region retired --}}
@@ -199,12 +199,12 @@
                 @can('mrs.view')
                 <li class="sidebar-list">
                     <a class="sidebar-link sidebar-title {{ request()->routeIs('mrs.*') ? 'active' : '' }}" href="#">
-                        <i data-feather="user-check"></i><span>Medical Reps</span>
+                        <i data-feather="user-check"></i><span>MRs</span>
                     </a>
                     <ul class="sidebar-submenu">
-                        <li><a href="{{ route('mrs.index') }}">All Medical Reps</a></li>
+                        <li><a href="{{ route('mrs.index') }}">All MRs</a></li>
                         @can('mrs.create')
-                        <li><a href="{{ route('mrs.create') }}">Add Medical Rep</a></li>
+                        <li><a href="{{ route('mrs.create') }}">Add MR</a></li>
                         @endcan
                     </ul>
                 </li>

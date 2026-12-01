@@ -13,7 +13,7 @@
     <div class="card-header">
         <h5>Address</h5>
         <span class="f-light">
-            What the medical rep needs to find the place — every line optional.
+            What the MR needs to find the place — every line optional.
         </span>
     </div>
 
