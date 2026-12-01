@@ -79,6 +79,8 @@ class AttendancePanelTest extends TestCase
      */
     public function test_a_granted_telecaller_sees_only_reps_in_their_own_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->named('Mine', 'MINE')->create();
         $theirs = Region::factory()->named('Theirs', 'THRS')->create();
 
@@ -97,6 +99,8 @@ class AttendancePanelTest extends TestCase
 
     public function test_the_counters_are_clamped_to_the_same_territory(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
 
@@ -116,6 +120,8 @@ class AttendancePanelTest extends TestCase
     /** An empty territory means no rows, never every row. */
     public function test_a_granted_telecaller_with_no_region_sees_nothing(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller();
         $this->grant($telecaller, 'attendance.view');
 

@@ -45,11 +45,14 @@ class PersonResource extends JsonResource
             'city' => $p->city,
             'specialization' => $p->specialization,
             'is_active' => $p->is_active,
-            'region' => $this->whenLoaded('region', fn () => $p->region === null ? null : [
-                'id' => $p->region->id,
-                'name' => $p->region->name,
-                'code' => $p->region->code,
-            ]),
+            // Region, retired. Both apps read it null-safely
+            // (`(json['region'] as Map?)?['name']`), so dropping the key does
+            // not break them. Un-comment to put it back:
+            // 'region' => $this->whenLoaded('region', fn () => $p->region === null ? null : [
+            //     'id' => $p->region->id,
+            //     'name' => $p->region->name,
+            //     'code' => $p->region->code,
+            // ]),
             // Who the client is shared with. My Clients shows the *other*
             // side — a telecaller reads the MR here and vice versa — so each
             // app knows who to talk to about a client it did not add itself.

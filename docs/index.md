@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Access · Auth | ✅ | `modules/{access,auth}.md` | roles, rights, login |
 | Users | ✅ | `modules/users.md` | admin creates MR + TC |
-| Regions | ✅ | `modules/regions.md` | region master, assignment |
+| Regions | 🚫 retired | `modules/regions.md` | commented out, code intact |
 | Persons | ✅ | `modules/persons.md` | clients (doctor, hospital) |
 | ClientTypes | ✅ | `modules/client-types.md` | editable type master |
 | Products | ✅ | `modules/products.md` | products, visit/call lines |
@@ -31,7 +31,7 @@
 | Tests, factories, demo | `testing.md` |
 | Table columns, relations | `schema.md` |
 | SOLID, module rules | `conventions.md` |
-| Visit photo · map in a view | `visit-photos.md` |
+| Visit photo · map | `visit-photos.md` |
 | Cuba markup, layout | `ui-cuba.md` |
 | Logos · brand CSS · actions | `ui-{assets,brand,actions}.md` |
 | Patches to Cuba | `ui-theme-patches.md` |

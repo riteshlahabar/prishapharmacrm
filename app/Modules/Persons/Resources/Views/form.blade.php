@@ -109,14 +109,16 @@
 
                     <div class="card">
                         <div class="card-header">
-                            <h5>Territory and ownership</h5>
+                            <h5>Ownership</h5>
                             <span class="f-light">
-                                The region decides which telecallers can see this client at all;
-                                the assignments decide who is responsible for them.
+                                The assignments decide who is responsible for this client.
                             </span>
                         </div>
 
                         <div class="card-body row g-3">
+                            {{-- Region select, retired with region. It used to
+                                 decide which telecallers could see the client;
+                                 every telecaller now sees the whole master.
                             <div class="col-md-4">
                                 <label class="form-label" for="region_id">Region</label>
                                 <select class="form-select @error('region_id') is-invalid @enderror" id="region_id" name="region_id">
@@ -130,6 +132,7 @@
                                 </select>
                                 @error('region_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                             </div>
+                            --}}
 
                             <div class="col-md-4">
                                 <label class="form-label" for="assigned_mr_id">Medical rep</label>

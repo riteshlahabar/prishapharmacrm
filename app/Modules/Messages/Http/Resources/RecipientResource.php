@@ -24,11 +24,12 @@ class RecipientResource extends JsonResource
             'id' => $u->id,
             'name' => $u->name,
             'mobile' => $u->mobile,
-            'region' => $u->region === null ? null : [
-                'id' => $u->region->id,
-                'name' => $u->region->name,
-                'code' => $u->region->code,
-            ],
+            // Region, retired — read null-safely by the app, so the key goes.
+            // 'region' => $u->region === null ? null : [
+            //     'id' => $u->region->id,
+            //     'name' => $u->region->name,
+            //     'code' => $u->region->code,
+            // ],
         ];
     }
 }

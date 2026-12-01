@@ -19,7 +19,7 @@ use Illuminate\View\View;
  * The list, counters and detail all go through the *ForUser methods, which
  * clamp a non-admin to **their own** calls. Unlike visits the scope is the
  * caller rather than the territory: a telecaller's notes are their own
- * working record, not something every colleague in the region reads.
+ * working record, not something every colleague reads.
  */
 class CallLogController extends Controller
 {
@@ -35,7 +35,7 @@ class CallLogController extends Controller
             'date_from' => $request->input('date_from'),
             'date_to' => $request->input('date_to'),
             'telecaller_id' => $request->input('telecaller_id'),
-            'region_id' => $request->input('region_id'),
+            // 'region_id' => $request->input('region_id'), // region retired
             'status' => $request->string('status')->value(),
             'search' => $request->string('search')->trim()->value(),
             'follow_up' => $request->boolean('follow_up'),
@@ -47,7 +47,7 @@ class CallLogController extends Controller
             'summary' => $this->calls->summaryForUser($request->user(), $filters),
             'filters' => $filters,
             'statuses' => CallStatus::cases(),
-            'regionOptions' => $this->regions->activeOptions(),
+            'regionOptions' => collect(), // region retired
             'telecallerOptions' => $this->users->activeOfRole(UserRole::Telecaller),
         ]);
     }

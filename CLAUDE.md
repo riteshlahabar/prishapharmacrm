@@ -19,11 +19,10 @@ searching the codebase. Phases live in `docs/roadmap.md`.
   repository, contracts type-hinted, no queries outside repositories.
 
 ## Project scope (one line)
-Admin adds clients (doctor/hospital/medical, types editable), products,
-regions, MRs and telecallers. MR app: check-in/out presence + visit entry, both
-geo-stamped. Telecaller app: region-scoped client list, call status + notes,
-and messages to an MR — in-app, **no Firebase**. Telecallers also get scoped
-panel access.
+Admin adds clients (doctor/hospital/medical, types editable), products, MRs
+and telecallers. MR app: check-in/out presence + visit entry, both geo-stamped.
+Telecaller app: the whole client list, call status + notes, and messages to an
+MR — in-app, **no Firebase**. Telecallers also get scoped panel access.
 
 ## Current phase
 **All phases 0–14 ✅** — backend, panel, both apps, hardening, reports,
@@ -63,14 +62,15 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   on **ownership** (`updateForApp` — anyone else's client is a 404). My
   Clients in the MR app grew an edit button and a map button that hands the
   address to the phone (`url_launcher`). `api/v1-clients{,-lists}.md`.
+`2026-12-01` Region **retired** — commented out, not deleted; every telecaller
+  now sees every client. Rotated out: `history/2026-12-region-retired.md`.
 
 ## Next step
-Before a release: neither app has run on real hardware (this container has
+Before release: neither app has run on real hardware (this container has
 no device, emulator or web platform — `analyze` + tests are the ceiling),
-and both keep their token in `SharedPreferences` — see each README. The **module** reports
-(visits, calls, attendance, messages) still list every MR and region in
-their filter pickers whatever the viewer covers; rows and totals are
-clamped, so it is a name-only leak. Worth aligning one day.
+and both keep their token in `SharedPreferences` — see each README. Region is
+retired (see the log), so the old name-only leak in the module report filter
+pickers is moot; both apps still carry region wording in a few labels.
 
 ## Open items
 - ProKit (Medilab) lives in the MR app repo under `design/`, excluded from

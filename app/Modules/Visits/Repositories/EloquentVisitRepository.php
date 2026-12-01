@@ -36,10 +36,16 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
             $query->whereDate('visit_date', '<=', $filters['date_to']);
         }
 
+        /* region retired:
+
         // Region lives on the person, not the visit.
         if (! empty($filters['region_id'])) {
             $query->whereHas('person', fn (Builder $q) => $q->where('region_id', $filters['region_id']));
         }
+
+        */
+
+        /* region_scope retired — un-comment with its callers:
 
         if (array_key_exists('region_scope', $filters)) {
             $scope = (array) $filters['region_scope'];
@@ -47,6 +53,8 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
                 ? $query->whereRaw('1 = 0')
                 : $query->whereHas('person', fn (Builder $q) => $q->whereIn('region_id', $scope));
         }
+
+        */
 
         if (($search = trim((string) ($filters['search'] ?? ''))) !== '') {
             $like = "%{$search}%";
@@ -67,7 +75,7 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['mr', 'person.region', 'products.product'])
+            ->with(['mr', 'person', 'products.product'])
             ->orderByDesc('visit_date')
             ->orderByDesc('id')
             ->paginate($perPage)

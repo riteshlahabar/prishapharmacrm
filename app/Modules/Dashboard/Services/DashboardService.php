@@ -98,11 +98,11 @@ class DashboardService implements DashboardServiceInterface
             'from' => $from,
             'to' => $to,
             'can' => $can,
-            'regions' => $this->assignment->regionsFor($user),
+            'regions' => collect(), // region retired
             'tiles' => $this->tiles($user, $can, $range, $visits, $calls, $today),
             'charts' => $this->charts($user, $can, $range, $from, $to, $calls),
-            // Nothing to show at all — a fresh install, or a viewer who covers
-            // no region yet. The view says so instead of drawing empty axes.
+            // Nothing to show at all — a fresh install. The view says so
+            // instead of drawing empty axes.
             'empty' => ($visits['total'] ?? 0) === 0 && ($calls['total'] ?? 0) === 0,
         ];
     }
@@ -131,7 +131,7 @@ class DashboardService implements DashboardServiceInterface
             $tiles[] = [
                 'label' => 'Clients',
                 'value' => $this->persons->countForUser($user, ['status' => 'active']),
-                'sub' => $user->isAdmin() ? 'active, all regions' : 'active, your regions',
+                'sub' => 'active',
                 'icon' => 'users',
                 'colour' => 'teal',
                 'route' => 'clients.index',

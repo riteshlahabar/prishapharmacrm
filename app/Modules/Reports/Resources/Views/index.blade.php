@@ -48,7 +48,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="alert alert-light-primary" role="alert">
-                    Every figure here is limited to the regions you cover.
+                    Every figure here covers the whole company.
                 </div>
             </div>
         </div>

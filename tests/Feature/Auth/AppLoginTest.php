@@ -40,6 +40,8 @@ class AppLoginTest extends TestCase
 
     public function test_a_telecaller_signs_in_and_sees_the_regions_they_cover(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $region = Region::factory()->named('Pune West', 'PNW')->create();
         $telecaller = $this->telecaller([$region]);
 

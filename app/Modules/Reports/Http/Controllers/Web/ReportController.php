@@ -47,11 +47,12 @@ class ReportController extends Controller
             'definition' => $definition,
             'filters' => $filters,
             'data' => $data,
-            // A scoped viewer only ever gets their own regions in the picker,
-            // so the filter cannot be used to probe outside the clamp.
-            'regionOptions' => $request->user()->isAdmin()
-                ? $this->regions->activeOptions()
-                : $this->assignment->regionsFor($request->user()),
+            // Region retired: the picker is gone from `_filters`, so there is
+            // nothing to feed it. Restore with
+            // $request->user()->isAdmin()
+            //     ? $this->regions->activeOptions()
+            //     : $this->assignment->regionsFor($request->user()),
+            'regionOptions' => collect(),
             'types' => $this->clientTypes->activeOptions(),
         ]);
     }
@@ -85,15 +86,17 @@ class ReportController extends Controller
     /** The register's columns are its days, so it builds its own heading row. */
     private function exportRegister(array $data, array $filters): StreamedResponse
     {
+        // 'Region' sat between the rep and the first day until region was
+        // retired; `attendanceRegister` no longer puts one on a row.
         $headings = array_merge(
-            ['Medical Rep', 'Region'],
+            ['Medical Rep'],
             array_map(fn (array $day) => $day['date'], $data['days']),
             ['Present', 'Absent'],
         );
 
         $rows = array_map(
             fn (array $row) => array_merge(
-                [$row['name'], $row['region']],
+                [$row['name']],
                 $row['cells'],
                 [$row['present'], $row['absent']],
             ),
@@ -111,7 +114,7 @@ class ReportController extends Controller
             'mr' => $this->reports->mrPerformance($viewer, $filters),
             'telecaller' => $this->reports->telecallerPerformance($viewer, $filters),
             'coverage' => $this->reports->coverage($viewer, $filters),
-            'region' => $this->reports->regionRollup($viewer, $filters),
+            // 'region' => $this->reports->regionRollup($viewer, $filters), // region retired
             'register' => $this->reports->attendanceRegister($viewer, $filters),
             'follow-ups' => $this->reports->followUpCompliance($viewer, $filters),
         };
@@ -126,7 +129,7 @@ class ReportController extends Controller
         ) + [
             'sort' => $request->string('sort')->trim()->value(),
             'search' => $request->string('search')->trim()->value(),
-            'region_id' => $request->input('region_id') ?: null,
+            // 'region_id' => $request->input('region_id') ?: null, // region retired
             'type' => $request->string('type')->value() ?: null,
             'stale_days' => $request->input('stale_days') ?: null,
         ];

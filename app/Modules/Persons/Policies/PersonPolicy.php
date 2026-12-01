@@ -8,8 +8,8 @@ use App\Modules\Users\Models\User;
 
 /**
  * Who may touch a person. Both apps read this list, so `viewAny` admits all
- * three roles and the row scope is the caller's territory — which is what
- * PersonService already clamps every list to.
+ * three roles, and with region retired there is no row scope left: the client
+ * master is shared, which is what PersonService's lists now reflect.
  *
  * Writing is panel work: the admin maintains the master list.
  */
@@ -29,12 +29,17 @@ class PersonPolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
-            return true;
-        }
+        return true;
 
-        return $person->region_id !== null
-            && in_array($person->region_id, $this->assignment->idsFor($user), false);
+        // Territory check, retired with region — a non-admin used to reach
+        // only clients in a region they covered:
+        //
+        // if ($user->isAdmin()) {
+        //     return true;
+        // }
+        //
+        // return $person->region_id !== null
+        //     && in_array($person->region_id, $this->assignment->idsFor($user), false);
     }
 
     public function create(User $user): bool

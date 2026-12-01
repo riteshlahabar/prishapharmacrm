@@ -17,7 +17,7 @@
 --}}
 @php
     $canMasters = auth()->user()?->canAny([
-        'regions.view', 'persons.view', 'client_types.view', 'products.view',
+        'persons.view', 'client_types.view', 'products.view', // 'regions.view' retired
     ]) ?? false;
     $canUsers = auth()->user()?->canAny(['mrs.view', 'telecallers.view']) ?? false;
     $canField = auth()->user()?->canAny(['attendance.view', 'visits.view', 'calls.view', 'messages.view']) ?? false;
@@ -71,6 +71,9 @@
                 </li>
                 @endif
 
+                {{-- Regions master, retired. The module and its routes are
+                     still registered, so un-commenting this brings the menu
+                     back without touching anything else.
                 @can('regions.view')
                 <li class="sidebar-list">
                     <a class="sidebar-link sidebar-title {{ request()->routeIs('regions.*') ? 'active' : '' }}" href="#">
@@ -84,6 +87,7 @@
                     </ul>
                 </li>
                 @endcan
+                --}}
 
                 @if(auth()->user()?->canAny(['persons.view', 'client_types.view']))
                 <li class="sidebar-list">
@@ -179,7 +183,7 @@
                         <li><a href="{{ route('reports.show', 'mr') }}">Medical Reps</a></li>
                         <li><a href="{{ route('reports.show', 'telecaller') }}">Telecallers</a></li>
                         <li><a href="{{ route('reports.show', 'coverage') }}">Coverage Gaps</a></li>
-                        <li><a href="{{ route('reports.show', 'region') }}">Regions</a></li>
+                        {{-- <li><a href="{{ route('reports.show', 'region') }}">Regions</a></li> region retired --}}
                         <li><a href="{{ route('reports.show', 'register') }}">Attendance Register</a></li>
                         <li><a href="{{ route('reports.show', 'follow-ups') }}">Follow-ups</a></li>
                     </ul>

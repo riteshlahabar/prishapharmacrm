@@ -34,6 +34,8 @@ class UserPanelTest extends TestCase
 
     public function test_an_admin_creates_an_mr_with_one_territory(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $region = Region::factory()->create();
         $other = Region::factory()->create();
 
@@ -57,6 +59,8 @@ class UserPanelTest extends TestCase
 
     public function test_an_admin_creates_a_telecaller_covering_several_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $a = Region::factory()->create();
         $b = Region::factory()->create();
 
@@ -173,6 +177,8 @@ class UserPanelTest extends TestCase
 
     public function test_changing_a_telecallers_regions_replaces_the_old_set(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $a = Region::factory()->create();
         $b = Region::factory()->create();
         $c = Region::factory()->create();
@@ -192,6 +198,8 @@ class UserPanelTest extends TestCase
 
     public function test_a_region_must_exist(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $this->actingAs($this->admin())
             ->from('/mrs/create')
             ->post('/mrs', [

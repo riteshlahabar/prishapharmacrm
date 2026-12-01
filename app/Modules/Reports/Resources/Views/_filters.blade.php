@@ -30,6 +30,8 @@
     </div>
     @endif
 
+    {{-- Region picker, retired with region. `$regionOptions` still arrives
+         (empty) from ReportController, so un-commenting this is enough.
     <div class="col-md-3">
         <label class="form-label f-light" for="region_id">Region</label>
         <select class="form-select" id="region_id" name="region_id">
@@ -41,6 +43,7 @@
             @endforeach
         </select>
     </div>
+    --}}
 
     @if($slug === 'coverage')
     <div class="col-md-3">

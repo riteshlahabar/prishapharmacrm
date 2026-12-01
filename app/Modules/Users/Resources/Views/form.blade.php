@@ -98,10 +98,12 @@
                             </div>
 
                             {{--
-                                One territory for an MR, several for a telecaller — the
-                                same field name either way, so the controller and the
-                                Regions module decide the shape, not this template.
-                            --}}
+                                Region picker, retired with region. One territory
+                                for an MR, several for a telecaller — the controller
+                                and the Regions module decided the shape, not this
+                                template, so un-commenting this is enough to bring
+                                the field back.
+
                             <div class="col-12">
                                 <label class="form-label" for="region_ids">
                                     {{ $multipleRegions ? 'Regions covered' : 'Region' }}
@@ -128,11 +130,9 @@
                                     {{ $multipleRegions
                                         ? 'Ctrl/Cmd-click to pick several. A telecaller sees only clients in these regions.'
                                         : 'The territory this medical rep covers.' }}
-                                    @if($regionOptions->isEmpty())
-                                        <a href="{{ route('regions.create') }}">Add a region</a>.
-                                    @endif
                                 </div>
                             </div>
+                            --}}
 
                             <div class="col-12">
                                 <div class="form-check form-switch">

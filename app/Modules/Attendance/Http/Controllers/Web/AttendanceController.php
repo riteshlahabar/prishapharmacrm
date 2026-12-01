@@ -15,8 +15,8 @@ use Illuminate\View\View;
  * never typed into the panel, so there is nothing to edit here.
  *
  * The rows and the counters both go through the *ForUser methods, so a
- * telecaller granted `attendance.view` sees only reps in the regions they
- * cover — as the visits, calls and messages reports already did.
+ * telecaller granted `attendance.view` sees every rep: region, which used
+ * to clamp this, is retired.
  */
 class AttendanceController extends Controller
 {
@@ -33,7 +33,7 @@ class AttendanceController extends Controller
             'date_from' => $request->input('date_from', now()->toDateString()),
             'date_to' => $request->input('date_to', now()->toDateString()),
             'mr_id' => $request->input('mr_id'),
-            'region_id' => $request->input('region_id'),
+            // 'region_id' => $request->input('region_id'), // region retired
             'status' => $request->string('status')->value(),
             'search' => $request->string('search')->trim()->value(),
         ];
@@ -42,7 +42,7 @@ class AttendanceController extends Controller
             'rows' => $this->attendance->paginateForUser($request->user(), $filters, 25),
             'summary' => $this->attendance->summaryForUser($request->user(), $filters),
             'filters' => $filters,
-            'regionOptions' => $this->regions->activeOptions(),
+            'regionOptions' => collect(), // region retired
             'mrOptions' => $this->users->activeOfRole(UserRole::Mr),
         ]);
     }

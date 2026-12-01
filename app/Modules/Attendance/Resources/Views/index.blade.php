@@ -58,6 +58,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            {{-- Region filter, retired with region
                             <div class="col-md-2">
                                 <label class="form-label f-light" for="region_id">Region</label>
                                 <select class="form-select" id="region_id" name="region_id">
@@ -69,6 +70,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            --}}
                             <div class="col-md-3">
                                 <label class="form-label f-light" for="status">Status</label>
                                 <select class="form-select" id="status" name="status">
@@ -91,7 +93,7 @@
                                     <tr>
                                         <th>Date</th>
                                         <th>Medical Rep</th>
-                                        <th>Region</th>
+                                        {{-- <th>Region</th> region retired --}}
                                         <th>Check in</th>
                                         <th>Check out</th>
                                         <th>Worked</th>
@@ -103,6 +105,7 @@
                                     <tr>
                                         <td>{{ $row->date?->format('d M Y') }}</td>
                                         <td class="fw-bold">{{ $row->mr?->name ?? '—' }}</td>
+                                        {{-- Region cell, retired with region
                                         <td>
                                             @if($row->mr?->region)
                                                 <span class="badge badge-light-primary">{{ $row->mr->region->code }}</span>
@@ -110,6 +113,7 @@
                                                 <span class="f-light">—</span>
                                             @endif
                                         </td>
+                                        --}}
                                         <td>
                                             {{ $row->check_in_at?->format('g:i A') ?? '—' }}
                                             @include('attendance::partials.map-link', [
@@ -130,7 +134,7 @@
                                         </td>
                                     </tr>
                                     @empty
-                                    <tr><td class="text-center py-4" colspan="7">No attendance for this filter.</td></tr>
+                                    <tr><td class="text-center py-4" colspan="6">No attendance for this filter.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

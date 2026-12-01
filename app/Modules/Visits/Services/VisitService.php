@@ -251,16 +251,17 @@ class VisitService implements VisitServiceInterface
     }
 
     /**
-     * An admin sees everything; anyone else is pinned to their own regions.
-     * An empty region list stays empty on purpose — the repository turns that
-     * into "no rows", which is the right answer for a telecaller who covers
-     * nothing yet.
+     * No territory clamp any more: region is retired, so there is nothing to
+     * pin a viewer to and visit figures are shared like the client master.
+     * A rep's own visit list is still narrowed by `mr_id` elsewhere.
+     *
+     * Kept as a seam — un-comment the body to restore the region clamp.
      */
     private function clampToTerritory(User $user, array $filters): array
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $filters;
     }

@@ -49,14 +49,14 @@ class AssigneeController extends Controller
      * A plain array, no `meta` — a small picker, like `/mrs`
      * (docs/api/v1-common.md).
      *
-     * Both region relations are eager-loaded because `covered_regions` reads
+     * Region is retired, so there are no territory relations to eager-load
      * whichever one the role uses, and a picker must not turn into N+1.
      *
      * @return array<int, array<string, mixed>>
      */
     private function picker(UserRole $role): array
     {
-        $people = $this->users->activeOfRole($role)->load(['region', 'regions']);
+        $people = $this->users->activeOfRole($role); // region retired: nothing to eager-load
 
         return AssigneeResource::collection($people)->resolve();
     }

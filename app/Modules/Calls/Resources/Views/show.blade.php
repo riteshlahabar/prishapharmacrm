@@ -60,7 +60,7 @@
                                     </tr>
                                     <tr><th>Mobile</th><td>{{ $call->person?->mobile ?? '—' }}</td></tr>
                                     <tr><th>Telecaller</th><td>{{ $call->telecaller?->name ?? '—' }}</td></tr>
-                                    <tr><th>Region</th><td>{{ $call->person?->region?->label() ?? '—' }}</td></tr>
+                                    {{-- <tr><th>Region</th>…</tr> region retired --}}
                                     <tr>
                                         <th>Called at</th>
                                         <td>{{ $call->called_at?->format('d M Y, g:i A') ?? '—' }}

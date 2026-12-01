@@ -51,10 +51,10 @@ class EloquentUserRepository extends EloquentRepository implements UserRepositor
 
     public function paginateByRole(UserRole $role, int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
-        // Both region shapes are eager-loaded: the list renders whichever one
-        // the role uses, and without this each row would query for it.
+        // Region eager-loads retired with region: the list no longer renders
+        // a territory column.
         return $this->applyFilters($this->query(), array_merge($filters, ['role' => $role]))
-            ->with(['region', 'regions'])
+            // ->with(['region', 'regions'])
             ->latest()
             ->paginate($perPage)
             ->withQueryString();

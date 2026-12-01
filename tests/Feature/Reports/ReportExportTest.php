@@ -24,7 +24,7 @@ class ReportExportTest extends TestCase
             'mr' => ['mr'],
             'telecaller' => ['telecaller'],
             'coverage' => ['coverage'],
-            'region' => ['region'],
+            // 'region' => ['region'], — retired with region
             'register' => ['register'],
             'follow-ups' => ['follow-ups'],
         ];
@@ -59,7 +59,8 @@ class ReportExportTest extends TestCase
         $body = $this->actingAs($this->admin())->get('/reports/mr/export')->streamedContent();
         $heading = strtok(ltrim($body, "\xEF\xBB\xBF"), "\n");
 
-        foreach (['Medical Rep', 'Region', 'Days present', 'Visits', 'Coverage'] as $label) {
+        // 'Region' was dropped from the rep report's columns with region.
+        foreach (['Medical Rep', 'Days present', 'Visits', 'Coverage'] as $label) {
             $this->assertStringContainsString($label, $heading);
         }
     }
@@ -78,7 +79,8 @@ class ReportExportTest extends TestCase
         $body = $this->actingAs($this->admin())->get('/reports/mr/export')->streamedContent();
 
         $this->assertStringContainsString('Asha Rep', $body);
-        $this->assertStringContainsString('Pune West', $body);
+        // The region name used to ride along in a column of its own; retired.
+        // $this->assertStringContainsString('Pune West', $body);
     }
 
     public function test_the_register_export_names_a_column_per_day(): void
@@ -127,6 +129,8 @@ class ReportExportTest extends TestCase
 
     public function test_the_download_honours_the_same_clamp_as_the_screen(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
 
@@ -144,6 +148,8 @@ class ReportExportTest extends TestCase
 
     public function test_the_coverage_download_stays_inside_the_viewers_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);
         $this->grant($telecaller, 'reports.export');

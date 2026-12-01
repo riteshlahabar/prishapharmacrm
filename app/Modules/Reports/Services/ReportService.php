@@ -84,7 +84,7 @@ class ReportService implements ReportServiceInterface
             $rows[] = [
                 'id' => $id,
                 'name' => $rep->name,
-                'region' => $rep->region?->name ?? '—',
+                // 'region' => $rep->region?->name ?? '—', // region retired
                 'days_present' => $p['days_present'],
                 'days_open' => $p['days_open'],
                 'hours' => $this->hours($p['minutes']),
@@ -137,7 +137,7 @@ class ReportService implements ReportServiceInterface
             $rows[] = [
                 'id' => $id,
                 'name' => $caller->name,
-                'regions' => $caller->regions->pluck('code')->implode(', ') ?: '—',
+                // 'regions' => $caller->regions->pluck('code')->implode(', ') ?: '—', // region retired
                 'calls' => $c['calls'],
                 'persons_called' => $c['persons'],
                 'active_days' => $c['active_days'],
@@ -173,7 +173,7 @@ class ReportService implements ReportServiceInterface
         $page = $this->persons->paginateForUser($viewer, [
             'status' => 'active',
             'search' => $filters['search'] ?? null,
-            'region_id' => $filters['region_id'] ?? null,
+            // 'region_id' => $filters['region_id'] ?? null, // region retired
             'type' => $filters['type'] ?? null,
         ], 100);
 
@@ -202,7 +202,7 @@ class ReportService implements ReportServiceInterface
                 'id' => $person->id,
                 'name' => $person->name,
                 'type' => $person->typeLabel(),
-                'region' => $person->region?->name ?? '—',
+                // 'region' => $person->region?->name ?? '—', // region retired
                 'mobile' => $person->mobile ?? '—',
                 'assigned_mr' => $person->assignedMr?->name ?? 'unassigned',
                 'last_visit' => $visitedAt?->format('d M Y') ?? 'never',
@@ -319,7 +319,7 @@ class ReportService implements ReportServiceInterface
             $rows[] = [
                 'id' => $rep->id,
                 'name' => $rep->name,
-                'region' => $rep->region?->name ?? '—',
+                // 'region' => $rep->region?->name ?? '—', // region retired
                 'cells' => $cells,
                 'present' => $present,
                 'absent' => count($days) - $present,
@@ -376,19 +376,17 @@ class ReportService implements ReportServiceInterface
     }
 
     /**
-     * Reps this viewer may report on. An admin sees every active rep; anyone
-     * else only those in the regions they cover, and an empty territory means
-     * nobody rather than everybody.
+     * Reps this viewer may report on — every active rep, now that region is
+     * retired. A non-admin used to be narrowed to the regions they covered:
+     *
+     * : $this->users->activeOfRoleInRegions(UserRole::Mr, $this->assignment->idsFor($viewer)),
      *
      * @return EloquentCollection<int, User>
      */
     private function repsVisibleTo(User $viewer): EloquentCollection
     {
-        return $this->eagerLoad(
-            $viewer->isAdmin()
-                ? $this->users->activeOfRole(UserRole::Mr)
-                : $this->users->activeOfRoleInRegions(UserRole::Mr, $this->assignment->idsFor($viewer)),
-            'region',
+        return EloquentCollection::make(
+            $this->users->activeOfRole(UserRole::Mr)->all(),
         );
     }
 
@@ -400,29 +398,23 @@ class ReportService implements ReportServiceInterface
      */
     private function telecallersVisibleTo(User $viewer): EloquentCollection
     {
-        return $this->eagerLoad(
-            $viewer->isAdmin()
+        return EloquentCollection::make(
+            ($viewer->isAdmin()
                 ? $this->users->activeOfRole(UserRole::Telecaller)
-                : $viewer->newCollection([$viewer]),
-            'regions',
+                : $viewer->newCollection([$viewer]))->all(),
         );
     }
 
-    /**
-     * Eager-load a relation on users that arrived through a service contract.
+    /*
+     * Eager-loaded `region` / `regions` on the two lists above until region
+     * was retired; with no region relation to load, the re-wrapping is all
+     * that is left and both callers do it inline now.
      *
-     * The contract returns a **Support** collection, and its empty path really
-     * does hand back the base class — which has no `load()`. Re-wrapping is
-     * what makes "a telecaller with no regions" behave like every other case
-     * instead of a 500.
-     *
-     * @param  Collection<int, User>  $users
-     * @return EloquentCollection<int, User>
+     * private function eagerLoad($users, string $relation): EloquentCollection
+     * {
+     *     return EloquentCollection::make($users->all())->load($relation);
+     * }
      */
-    private function eagerLoad($users, string $relation): EloquentCollection
-    {
-        return EloquentCollection::make($users->all())->load($relation);
-    }
 
     /** @return array{date_from: string, date_to: string} */
     private function range(array $filters): array

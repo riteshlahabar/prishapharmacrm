@@ -4,8 +4,7 @@
 `users` (name, email, password, mobile uniq, role `admin|mr|telecaller`,
   region_id→regions nullOnDelete — an MR's territory, is_active)
 `personal_access_tokens` (Sanctum); spatie + framework tables stock
-`regions` (name, code uniq, is_active)
-`telecaller_region` (user_id, region_id — unique pair)
+`regions`, `telecaller_region` — **unused**, region retired
 `client_types` (slug uniq, label, colour, has_specialization, is_active,
   sort_order) — what `persons.type` may hold, seeded by its migration
 `persons` (name, type → a `client_types.slug`, no FK — the API publishes

@@ -43,6 +43,8 @@ class VisitPanelTest extends TestCase
 
     public function test_a_telecaller_granted_the_permission_sees_only_their_territory(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
 
@@ -60,6 +62,8 @@ class VisitPanelTest extends TestCase
     /** Outside your territory reads as missing, not forbidden. */
     public function test_a_visit_outside_the_territory_cannot_be_opened_by_id(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller([Region::factory()->create()]);
         $this->grant($telecaller, 'visits.view');
 
@@ -107,6 +111,8 @@ class VisitPanelTest extends TestCase
     /** You cannot delete what you cannot see: resolved through the scope first. */
     public function test_a_scoped_viewer_cannot_delete_outside_their_territory(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller([Region::factory()->create()]);
         $this->grant($telecaller, 'visits.view', 'visits.delete');
 
@@ -166,6 +172,8 @@ class VisitPanelTest extends TestCase
      */
     public function test_a_photo_outside_the_territory_cannot_be_fetched(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         Storage::fake('local');
         $path = UploadedFile::fake()->image('shopfront.jpg')
             ->storeAs('visit-photos/2026/11', 'hidden.jpg', ['disk' => 'local']);

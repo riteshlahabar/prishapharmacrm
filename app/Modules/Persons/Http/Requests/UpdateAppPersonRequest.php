@@ -11,8 +11,8 @@ use Illuminate\Validation\Rule;
  *
  * The sibling of `StoreAppPersonRequest`, and it refuses the same four
  * things for the same reasons — your own assignment, the other app's
- * counterpart, `region_id` and `is_active` — with two differences that come
- * from this being a PATCH:
+ * counterpart, the retired `region_id` and `is_active` — with two differences
+ * that come from this being a PATCH:
  *
  *  - every field is `sometimes`, so the app may send only what the rep
  *    actually changed and an absent key means "leave it alone". A key sent
@@ -98,7 +98,7 @@ class UpdateAppPersonRequest extends FormRequest
             'assigned_mr_id.prohibited' => 'You cannot move your own client to another medical rep.',
             'assigned_telecaller_id.exists' => 'The selected telecaller is not an active telecaller.',
             'assigned_telecaller_id.prohibited' => 'You cannot move your own client to another telecaller.',
-            'region_id.prohibited' => 'The region follows the assigned rep, not the app.',
+            'region_id.prohibited' => 'Region is no longer used.',
             'is_active.prohibited' => 'Deactivating a client is panel work.',
         ];
     }

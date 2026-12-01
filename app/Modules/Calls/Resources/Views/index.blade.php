@@ -94,6 +94,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            {{-- Region filter, retired with region
                             <div class="col-md-3">
                                 <label class="form-label f-light" for="region_id">Region</label>
                                 <select class="form-select" id="region_id" name="region_id">
@@ -105,6 +106,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            --}}
                             <div class="col-md-5 mt-3">
                                 <input class="form-control" type="search" name="search"
                                        value="{{ $filters['search'] ?? '' }}"
@@ -149,9 +151,7 @@
                                             <a class="fw-bold" href="{{ route('calls.show', $call->id) }}">
                                                 {{ $call->person?->name ?? '—' }}
                                             </a>
-                                            @if($call->person?->region)
-                                                <span class="badge badge-light-primary ms-1">{{ $call->person->region->code }}</span>
-                                            @endif
+                                            {{-- region badge retired --}}
                                         </td>
                                         <td>{{ $call->telecaller?->name ?? '—' }}</td>
                                         <td>

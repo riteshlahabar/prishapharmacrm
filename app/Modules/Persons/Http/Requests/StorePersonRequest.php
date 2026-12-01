@@ -52,7 +52,7 @@ class StorePersonRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:1000'],
             'city' => ['nullable', 'string', 'max:120'],
             'specialization' => ['nullable', 'string', 'max:150'],
-            'region_id' => ['nullable', 'integer', 'exists:regions,id'],
+            // 'region_id' => ['nullable', 'integer', 'exists:regions,id'], // region retired
             'assigned_mr_id' => [
                 'nullable', 'integer',
                 Rule::exists('users', 'id')->where('role', UserRole::Mr->value),
@@ -86,7 +86,7 @@ class StorePersonRequest extends FormRequest
             'address' => $this->filled('address') ? $this->string('address')->trim()->value() : null,
             'city' => $this->filled('city') ? $this->string('city')->trim()->value() : null,
             'specialization' => $this->filled('specialization') ? $this->string('specialization')->trim()->value() : null,
-            'region_id' => $this->input('region_id') ?: null,
+            // 'region_id' => $this->input('region_id') ?: null, // region retired
             'assigned_mr_id' => $this->input('assigned_mr_id') ?: null,
             'assigned_telecaller_id' => $this->input('assigned_telecaller_id') ?: null,
             'is_active' => $this->boolean('is_active'),

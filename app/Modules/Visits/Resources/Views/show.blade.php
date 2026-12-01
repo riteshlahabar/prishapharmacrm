@@ -58,7 +58,7 @@
                                         </td>
                                     </tr>
                                     <tr><th>Medical rep</th><td>{{ $visit->mr?->name ?? '—' }}</td></tr>
-                                    <tr><th>Region</th><td>{{ $visit->person?->region?->label() ?? '—' }}</td></tr>
+                                    {{-- <tr><th>Region</th>…</tr> region retired --}}
                                     <tr><th>Visit date</th><td>{{ $visit->visit_date?->format('d M Y') }}</td></tr>
                                     <tr>
                                         <th>Stated times</th>

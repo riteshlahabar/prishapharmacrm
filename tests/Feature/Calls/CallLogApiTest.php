@@ -73,6 +73,8 @@ class CallLogApiTest extends TestCase
 
     public function test_a_person_outside_the_callers_regions_is_refused(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $elsewhere = Person::factory()->inRegion(Region::factory()->create())->create();
 
         $this->actingAsApp($this->telecaller)->postJson('/api/v1/call-logs', [
@@ -98,6 +100,8 @@ class CallLogApiTest extends TestCase
 
     public function test_a_telecaller_with_no_region_can_call_nobody(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $unassigned = $this->telecaller();
 
         $this->actingAsApp($unassigned)->postJson('/api/v1/call-logs', [

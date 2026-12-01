@@ -33,15 +33,21 @@ class PersonService implements PersonServiceInterface
     }
 
     /**
-     * An admin sees everything; anyone else sees only their own regions. The
-     * scope is applied here rather than in the controller so no caller can
-     * forget it.
+     * Every signed-in user sees every client.
+     *
+     * Region was the territory clamp here until it was retired: a telecaller
+     * saw only the regions admin had assigned them. With region gone there is
+     * nothing left to clamp on, and the decision was that the client master
+     * is shared — so this list is deliberately unscoped. Ownership still
+     * narrows "My Clients" (`paginateAssignedTo`).
+     *
+     * Restore the territory clamp by un-commenting the line below.
      */
     public function paginateForUser(User $user, array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $this->paginate($filters, $perPage);
     }
@@ -49,11 +55,9 @@ class PersonService implements PersonServiceInterface
     /**
      * "My clients" for either app: the rows this user is an assignee on.
      *
-     * The clamp is ownership rather than territory, and that is the point —
-     * a telecaller may be handed a client in a region they do not cover, and
-     * `paginateForUser`'s region scope would hide it. An admin has no app
-     * token and so never reaches this; were one to, they fall back to the
-     * territory clamp rather than silently getting an unscoped list.
+     * The clamp is ownership, and with region retired it is the only clamp
+     * left — this is what still separates one rep's list from another's,
+     * now that `paginateForUser` shows the whole master.
      */
     public function paginateAssignedTo(User $user, array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
@@ -78,9 +82,10 @@ class PersonService implements PersonServiceInterface
      */
     public function countForUser(User $user, array $filters = []): int
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // Region clamp retired — see paginateForUser.
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $this->persons->countMatching($filters);
     }
@@ -91,9 +96,10 @@ class PersonService implements PersonServiceInterface
      */
     public function activeCountsByMrForUser(User $user, array $filters = []): array
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // Region clamp retired — see paginateForUser.
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $this->persons->activeCountsByMr($filters);
     }
@@ -126,18 +132,17 @@ class PersonService implements PersonServiceInterface
     /**
      * Add Client, from the MR or the telecaller app.
      *
-     * Three things the device does not get to decide, settled here rather
+     * Two things the device does not get to decide, settled here rather
      * than in the request so neither app can forget one:
      *
      *  - **the caller's own assignment** comes from the token, the same rule
      *    as `mr_id` on a visit and `telecaller_id` on a call log;
-     *  - **the region** follows the assigned MR, who is the one with a
-     *    territory (`users.region_id`); a telecaller covers several, so
-     *    theirs would not identify one. That also keeps the new client
-     *    inside the territory scope every panel list and report already
-     *    uses — a client filed nowhere would be invisible to the admin.
      *  - **is_active** is true: a client someone just added is a client to
      *    work today.
+     *
+     * The region used to be derived here from the assigned MR's territory.
+     * Region is retired, so the column is simply left null — nothing reads
+     * it any more. See `regionOfMr` to restore it.
      */
     public function createForApp(User $creator, array $data): Person
     {
@@ -147,7 +152,7 @@ class PersonService implements PersonServiceInterface
             default => throw AppClientNotPermitted::forRole($creator->role?->value),
         };
 
-        $data['region_id'] = $this->regionOfMr($data['assigned_mr_id'] ?? null);
+        // $data['region_id'] = $this->regionOfMr($data['assigned_mr_id'] ?? null);
         $data['is_active'] = true;
 
         return $this->create($data);
@@ -216,21 +221,20 @@ class PersonService implements PersonServiceInterface
         return $person;
     }
 
-    /**
-     * Where an MR works, or null if they have no territory yet.
+    /*
+     * Where an MR works, or null if they have no territory yet. Retired with
+     * region; `createForApp` no longer derives a territory. Un-comment this
+     * and its call there to bring it back.
      *
-     * A missing region is left as null rather than guessed: the client still
-     * belongs to the two people named on it, and an admin assigning the MR a
-     * region later is what fills it in.
+     * private function regionOfMr(int|string|null $mrId): ?int
+     * {
+     *     if ($mrId === null) {
+     *         return null;
+     *     }
+     *
+     *     return $this->users->findForRole(UserRole::Mr, $mrId)->region_id;
+     * }
      */
-    private function regionOfMr(int|string|null $mrId): ?int
-    {
-        if ($mrId === null) {
-            return null;
-        }
-
-        return $this->users->findForRole(UserRole::Mr, $mrId)->region_id;
-    }
 
     public function update(int|string $id, array $data): Person
     {
@@ -270,7 +274,8 @@ class PersonService implements PersonServiceInterface
             // Only a type flagged for it has one; keeping it on the others
             // would leave stale text behind after a type change.
             'specialization' => $carriesSpecialization ? ($data['specialization'] ?? null) : null,
-            'region_id' => $data['region_id'] ?? null,
+            // 'region_id' => $data['region_id'] ?? null, // region retired
+
             'assigned_mr_id' => $data['assigned_mr_id'] ?? null,
             'assigned_telecaller_id' => $data['assigned_telecaller_id'] ?? null,
             'is_active' => (bool) ($data['is_active'] ?? true),

@@ -12,10 +12,11 @@ use PHPUnit\Framework\TestCase;
  */
 class ReportDefinitionTest extends TestCase
 {
-    public function test_the_six_reports_are_all_declared(): void
+    public function test_the_five_reports_are_all_declared(): void
     {
+        // 'region' (Region rollup) was retired with region.
         $this->assertSame(
-            ['mr', 'telecaller', 'coverage', 'region', 'follow-ups', 'register'],
+            ['mr', 'telecaller', 'coverage', 'follow-ups', 'register'],
             ReportDefinition::slugs(),
         );
     }

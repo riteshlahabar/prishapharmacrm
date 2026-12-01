@@ -116,9 +116,8 @@ class AttendanceService implements AttendanceServiceInterface
     }
 
     /**
-     * Reps present per day, clamped to this user. Only the clamped form is
-     * exposed, so a dashboard cannot accidentally chart every rep in the
-     * company for a viewer who covers two regions.
+     * Reps present per day. Only this form is exposed so the clamp stays in
+     * one place — see `clampToTerritory`, now a no-op with region retired.
      */
     public function trendForUser(User $user, array $filters = []): array
     {
@@ -131,15 +130,15 @@ class AttendanceService implements AttendanceServiceInterface
     }
 
     /**
-     * An admin sees every rep; anyone else is pinned to the regions they
-     * cover. An empty list stays empty on purpose — the repository turns that
-     * into "no rows", the right answer for a viewer who covers nothing yet.
+     * No territory clamp any more: region is retired, so every viewer sees
+     * every rep's presence. Kept as a seam — un-comment the body to restore
+     * the region clamp.
      */
     private function clampToTerritory(User $user, array $filters): array
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $filters;
     }

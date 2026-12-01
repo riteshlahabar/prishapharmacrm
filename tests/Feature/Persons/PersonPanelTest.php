@@ -116,6 +116,8 @@ class PersonPanelTest extends TestCase
 
     public function test_a_telecaller_lists_only_persons_in_their_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);
@@ -135,6 +137,8 @@ class PersonPanelTest extends TestCase
      */
     public function test_a_telecaller_cannot_open_a_person_outside_their_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller([Region::factory()->create()]);
         $hidden = Person::factory()->inRegion(Region::factory()->create())->create();
 
@@ -154,6 +158,8 @@ class PersonPanelTest extends TestCase
 
     public function test_a_person_with_no_region_is_admin_only(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller([Region::factory()->create()]);
         $unassigned = Person::factory()->create(['region_id' => null]);
 
@@ -163,6 +169,8 @@ class PersonPanelTest extends TestCase
 
     public function test_a_telecaller_cannot_reach_the_edit_form_outside_their_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller([Region::factory()->create()]);
         $this->grant($telecaller, 'persons.update');
 

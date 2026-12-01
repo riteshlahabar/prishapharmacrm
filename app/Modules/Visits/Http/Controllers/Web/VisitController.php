@@ -18,7 +18,7 @@ use Illuminate\View\View;
  *
  * The list, the summary counters and the detail page all go through the
  * *ForUser methods, so a telecaller with visits.view sees only visits on
- * persons in their own regions — and cannot reach one outside them by id.
+ * every visit: region, which used to clamp this, is retired.
  */
 class VisitController extends Controller
 {
@@ -35,7 +35,7 @@ class VisitController extends Controller
             'date_to' => $request->input('date_to'),
             'mr_id' => $request->input('mr_id'),
             'person_id' => $request->input('person_id'),
-            'region_id' => $request->input('region_id'),
+            // 'region_id' => $request->input('region_id'), // region retired
             'purpose' => $request->string('purpose')->value(),
             'search' => $request->string('search')->trim()->value(),
             'without_location' => $request->boolean('without_location'),
@@ -46,7 +46,7 @@ class VisitController extends Controller
             'summary' => $this->visits->summaryForUser($request->user(), $filters),
             'filters' => $filters,
             'purposes' => VisitPurpose::cases(),
-            'regionOptions' => $this->regions->activeOptions(),
+            'regionOptions' => collect(), // region retired
             'mrOptions' => $this->users->activeOfRole(UserRole::Mr),
         ]);
     }

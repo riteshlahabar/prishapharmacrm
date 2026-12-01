@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\DB;
  * role assignment (used by every permission check). Nothing else in the app
  * writes a role.
  *
- * Region coverage is delegated to the Regions module through its service
- * contract, so this class never has to know that an MR stores one region on
- * the row while a telecaller stores many in a pivot.
+ * Region coverage was delegated to the Regions module through its service
+ * contract; region is retired, so `create` and `update` no longer touch it
+ * and whatever a row already carries is left alone.
  */
 class UserService implements UserServiceInterface
 {
@@ -47,7 +47,7 @@ class UserService implements UserServiceInterface
             ]);
 
             $user->syncRoles([$role->value]);
-            $this->regions->assign($user, $data['region_ids'] ?? []);
+            // $this->regions->assign($user, $data['region_ids'] ?? []); // region retired — left as-is so existing rows are not wiped
 
             return $user->refresh();
         });
@@ -66,7 +66,7 @@ class UserService implements UserServiceInterface
 
             $user->fill($attributes)->save();
             $user->syncRoles([$role->value]);
-            $this->regions->assign($user, $data['region_ids'] ?? []);
+            // $this->regions->assign($user, $data['region_ids'] ?? []); // region retired — left as-is so existing rows are not wiped
 
             return $user->refresh();
         });

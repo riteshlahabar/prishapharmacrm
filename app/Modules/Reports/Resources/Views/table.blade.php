@@ -33,7 +33,7 @@
                             {{ \Illuminate\Support\Carbon::parse($filters['date_from'])->format('d M Y') }}
                             to {{ \Illuminate\Support\Carbon::parse($filters['date_to'])->format('d M Y') }}
                             ({{ $filters['days'] }} days)
-                            @unless(auth()->user()->isAdmin()) · your regions only @endunless
+                            {{-- · your regions only — region retired --}}
                         </span>
                     </div>
 

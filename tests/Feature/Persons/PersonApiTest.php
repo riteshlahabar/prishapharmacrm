@@ -35,6 +35,8 @@ class PersonApiTest extends TestCase
 
     public function test_a_telecaller_sees_every_person_in_the_regions_they_cover(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $alsoMine = Region::factory()->create();
         $theirs = Region::factory()->create();
@@ -53,6 +55,8 @@ class PersonApiTest extends TestCase
     /** An empty territory means no rows, never every row. */
     public function test_a_telecaller_with_no_region_sees_nobody(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         Person::factory()->count(3)->inRegion(Region::factory()->create())->create();
 
         $this->actingAsApp($this->telecaller())->getJson('/api/v1/persons')
@@ -81,6 +85,8 @@ class PersonApiTest extends TestCase
 
     public function test_a_tampered_region_filter_cannot_widen_the_scope(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);

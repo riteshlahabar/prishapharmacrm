@@ -1,30 +1,31 @@
-# Module: Regions        Status: ✅ done (3/3) — Phase 2
+# Module: Regions      Status: 🚫 retired (code intact, unused) — 2026-12-01
 Paths: `app/Modules/Regions/` · Tables: `regions`, `telecaller_region`
 
-## Functions
-| Function | File | Status |
-|---|---|---|
-| migration + model | `Database/Migrations/`, `Models/Region.php` | ✅ |
-| admin CRUD | `Http/Controllers/Web/RegionController.php` | ✅ |
-| assign regions to telecaller / MR | `Services/RegionAssignmentService.php` | ✅ |
+## Why it is here at all
+Region was **commented out, not deleted**: admin decided it is not required,
+and every telecaller now sees every client. The module, its routes, its two
+tables and the `users.region_id` / `persons.region_id` columns are all still
+in place, so the decision is reversible in one pass.
 
-## Notes
-Region is the scoping key for the telecaller side: a telecaller sees only
-persons in the regions admin assigned. Persons belong to exactly one region.
+## What changed
+| Surface | Now |
+|---|---|
+| Panel menu | Regions master + Region report hidden (`sidebar.blade.php`) |
+| Client / user / visit / call / attendance screens | region column, filter and badge commented out |
+| Telecaller scope | **gone** — `region_scope` no longer passed anywhere |
+| API | `region`, `region_id`, `regions` keys dropped from four resources |
+| Reports | "Region rollup" out of `ReportDefinition`; region columns commented |
+| `users.region_ids` | form no longer posts it, `UserService` no longer assigns |
 
-**Decided:** an MR covers one region (`users.region_id`), a telecaller covers
-many (`telecaller_region` pivot) — a rep travels a territory, a phone list can
-widen any time. `RegionAssignmentService` hides that split behind one
-`assign()`, so Users never branches on role to save a region.
+## Restoring it
+Search `region retired` — every site is a comment next to the live code. The
+clamp hangs off four methods: `PersonService::paginateForUser`,
+`VisitService::clampToTerritory`, `AttendanceService::clampToTerritory`,
+`PersonPolicy::view` (plus `VisitPolicy::covers`). The repositories still
+carry the `region_scope` clause, commented, so un-commenting the callers is
+enough. 37 tests are `markTestSkipped` with the same note.
 
-Deleting a region that MRs, telecallers or persons point at is refused
-(`RegionInUse`); deactivating is the way to retire one. Both FKs onto
-`regions` are `nullOnDelete`, as a backstop for anyone going in via SQL.
-`code` is stored uppercase and is unique.
-
-`code` is upper-cased in `prepareForValidation`, not just on save, so
-`unique` tests the string that is actually stored (Phase 8 — on a
-case-sensitive collation "dup" slipped past the rule and hit the index).
-
-## Next
-Done. Attendance, visits and calls all report by region.
+## Notes kept from when it was live
+Deleting a region in use was refused (`RegionInUse`); `code` is stored
+uppercase, upper-cased in `prepareForValidation` so `unique` tests the stored
+string. Both FKs onto `regions` are `nullOnDelete`.

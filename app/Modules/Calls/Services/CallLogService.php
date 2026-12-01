@@ -219,9 +219,10 @@ class CallLogService implements CallLogServiceInterface
      */
     public function countsByRegionForUser(User $user, array $filters = []): array
     {
-        if (! $user->isAdmin()) {
-            $filters['region_scope'] = $this->assignment->idsFor($user);
-        }
+        // Region clamp retired with region.
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
 
         return $this->calls->countsByRegion($filters);
     }

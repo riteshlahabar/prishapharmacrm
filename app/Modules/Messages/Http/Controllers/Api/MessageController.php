@@ -87,7 +87,7 @@ class MessageController extends Controller
         $recipients = $this->messages->recipientsFor($request->user(), $request->input('person_id'));
 
         return ApiResponse::success(
-            RecipientResource::collection($recipients->load('region'))->resolve(),
+            RecipientResource::collection($recipients)->resolve(), // region retired: nothing to eager-load
             'Recipients loaded.',
         );
     }

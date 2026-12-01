@@ -57,23 +57,21 @@ class MessageService implements MessageServiceInterface
 
     public function recipientsFor(User $sender, int|string|null $personId = null): Collection
     {
-        $recipients = $this->users->activeOfRoleInRegions(
-            UserRole::Mr,
-            $this->assignment->idsFor($sender),
-        );
-
-        /**
-         * The person's own MR, even from another region. The common case is
-         * "I spoke to this doctor, their rep should visit" — refusing that
-         * because of a region mismatch in the data would be a dead end.
-         */
-        if ($personId !== null && ($assigned = $this->assignedMrFor($personId)) !== null) {
-            if (! $recipients->contains('id', $assigned->id)) {
-                $recipients = $recipients->push($assigned)->sortBy('name')->values();
-            }
-        }
-
-        return $recipients;
+        // Every active rep, now that region is retired. It used to be the reps
+        // covering the sender's regions, with the person's own rep added on
+        // top so a cross-region assignment was never a dead end:
+        //
+        // $recipients = $this->users->activeOfRoleInRegions(
+        //     UserRole::Mr,
+        //     $this->assignment->idsFor($sender),
+        // );
+        //
+        // if ($personId !== null && ($assigned = $this->assignedMrFor($personId)) !== null) {
+        //     if (! $recipients->contains('id', $assigned->id)) {
+        //         $recipients = $recipients->push($assigned)->sortBy('name')->values();
+        //     }
+        // }
+        return $this->users->activeOfRole(UserRole::Mr);
     }
 
     public function canSendTo(User $sender, int|string $recipientId, int|string|null $personId = null): bool

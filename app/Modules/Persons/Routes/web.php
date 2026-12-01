@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 | user-visible gain.
 |
 | A telecaller granted persons.view reaches the list, but PersonService
-| clamps it to the regions they cover.
+| shows every client: region, which used to clamp it, is retired.
 */
 
 Route::middleware('auth')->group(function () {

@@ -32,7 +32,7 @@
                             {{ \Illuminate\Support\Carbon::parse($filters['date_from'])->format('d M Y') }}
                             to {{ \Illuminate\Support\Carbon::parse($filters['date_to'])->format('d M Y') }}
                             · {{ $data['totals']['reps'] }} rep(s) over {{ $data['totals']['days'] }} day(s)
-                            @unless(auth()->user()->isAdmin()) · your regions only @endunless
+                            {{-- · your regions only — region retired --}}
                         </span>
                     </div>
 
@@ -65,7 +65,7 @@
                                     <tr>
                                         <td>
                                             <span class="fw-bold">{{ $row['name'] }}</span>
-                                            <span class="d-block f-light" style="font-size:11px">{{ $row['region'] }}</span>
+                                            {{-- region line retired --}}
                                         </td>
                                         @foreach($row['cells'] as $cell)
                                             <td class="text-center p-1">

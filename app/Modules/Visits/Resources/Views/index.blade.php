@@ -32,7 +32,7 @@
                             {{ $summary['persons'] }} client(s) ·
                             {{ $summary['mrs'] }} rep(s) ·
                             {{ $summary['geotagged'] }} with a location
-                            @unless(auth()->user()->isAdmin()) · your regions only @endunless
+                            {{-- "your regions only" — region retired --}}
                         </span>
                     </div>
 
@@ -92,6 +92,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            {{-- Region filter, retired with region
                             <div class="col-md-3">
                                 <label class="form-label f-light" for="region_id">Region</label>
                                 <select class="form-select" id="region_id" name="region_id">
@@ -103,6 +104,7 @@
                                     @endforeach
                                 </select>
                             </div>
+                            --}}
                             <div class="col-md-5 mt-3">
                                 <input class="form-control" type="search" name="search"
                                        value="{{ $filters['search'] ?? '' }}"
@@ -144,9 +146,7 @@
                                             <a class="fw-bold" href="{{ route('visits.show', $visit->id) }}">
                                                 {{ $visit->person?->name ?? '—' }}
                                             </a>
-                                            @if($visit->person?->region)
-                                                <span class="badge badge-light-primary ms-1">{{ $visit->person->region->code }}</span>
-                                            @endif
+                                            {{-- region badge retired --}}
                                         </td>
                                         <td>{{ $visit->mr?->name ?? '—' }}</td>
                                         <td><span class="badge badge-light-secondary">{{ $visit->purposeLabel() }}</span></td>

@@ -23,9 +23,8 @@ class TokenLifecycleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.id', $mr->id)
-            ->assertJsonPath('data.role', 'mr')
-            ->assertJsonPath('data.region_id', $region->id)
-            ->assertJsonPath('data.regions.0.code', 'THN');
+            ->assertJsonPath('data.role', 'mr');
+        // `region_id` and `regions` left the payload with region.
     }
 
     public function test_me_never_leaks_the_password_hash(): void

@@ -43,10 +43,10 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'mobile' => ['required', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/', 'unique:users,mobile'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
-            // One id for an MR, many for a telecaller; the Regions module
-            // decides which shape applies to the role being saved.
-            'region_ids' => ['nullable', 'array'],
-            'region_ids.*' => ['integer', 'exists:regions,id'],
+            // Region retired: the form no longer posts `region_ids` and
+            // UserService no longer assigns it.
+            // 'region_ids' => ['nullable', 'array'],
+            // 'region_ids.*' => ['integer', 'exists:regions,id'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -66,7 +66,7 @@ class StoreUserRequest extends FormRequest
             'email' => $this->string('email')->trim()->lower()->value(),
             'mobile' => $this->string('mobile')->trim()->value(),
             'password' => $this->string('password')->value(),
-            'region_ids' => array_values(array_filter((array) $this->input('region_ids', []))),
+            // 'region_ids' => array_values(array_filter((array) $this->input('region_ids', []))),
             'is_active' => $this->boolean('is_active'),
         ];
     }

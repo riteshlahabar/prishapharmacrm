@@ -26,7 +26,7 @@ class ReportPanelTest extends TestCase
             'mr performance' => ['mr'],
             'telecaller performance' => ['telecaller'],
             'coverage gaps' => ['coverage'],
-            'region rollup' => ['region'],
+            // 'region rollup' => ['region'], — retired with region
             'attendance register' => ['register'],
             'follow-up compliance' => ['follow-ups'],
         ];
@@ -208,6 +208,8 @@ class ReportPanelTest extends TestCase
 
     public function test_the_region_report_rolls_up_headcount_and_activity(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $region = Region::factory()->named('Pune West', 'PNW')->create();
         $mr = $this->mr($region);
         $telecaller = $this->telecaller([$region]);
@@ -316,6 +318,8 @@ class ReportPanelTest extends TestCase
 
     public function test_a_telecaller_sees_only_reps_in_their_own_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
 
@@ -350,6 +354,8 @@ class ReportPanelTest extends TestCase
 
     public function test_a_telecaller_sees_coverage_gaps_only_in_their_own_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);
@@ -367,6 +373,8 @@ class ReportPanelTest extends TestCase
 
     public function test_a_telecaller_sees_only_their_own_regions_on_the_region_report(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->named('Mine', 'MINE')->create();
         Region::factory()->named('Theirs', 'THRS')->create();
 
@@ -381,6 +389,8 @@ class ReportPanelTest extends TestCase
 
     public function test_a_telecaller_sees_only_their_own_regions_reps_on_the_register(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $theirs = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);
@@ -399,6 +409,8 @@ class ReportPanelTest extends TestCase
     /** An empty territory means nobody, never everybody. */
     public function test_a_telecaller_with_no_region_sees_nothing(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $telecaller = $this->telecaller();
         $region = Region::factory()->create();
         $this->mr($region, ['name' => 'Somebody Else']);
@@ -414,6 +426,8 @@ class ReportPanelTest extends TestCase
 
     public function test_the_region_picker_offers_a_scoped_viewer_only_their_own_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->named('Mine', 'MINE')->create();
         Region::factory()->named('Theirs', 'THRS')->create();
 

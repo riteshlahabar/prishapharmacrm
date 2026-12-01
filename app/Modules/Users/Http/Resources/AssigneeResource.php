@@ -32,14 +32,16 @@ class AssigneeResource extends JsonResource
             'id' => $u->id,
             'name' => $u->name,
             'mobile' => $u->mobile,
-            'regions' => $u->covered_regions
-                ->map(fn ($region) => [
-                    'id' => $region->id,
-                    'name' => $region->name,
-                    'code' => $region->code,
-                ])
-                ->values()
-                ->all(),
+            // Region, retired. The apps read this through
+            // `(json['regions'] as List?) ?? []`, so the key can simply go.
+            // 'regions' => $u->covered_regions
+            //     ->map(fn ($region) => [
+            //         'id' => $region->id,
+            //         'name' => $region->name,
+            //         'code' => $region->code,
+            //     ])
+            //     ->values()
+            //     ->all(),
         ];
     }
 }

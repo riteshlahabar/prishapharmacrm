@@ -18,8 +18,8 @@ use Illuminate\Http\Request;
  * `/api/v1/persons` — the contact list both apps work from.
  *
  * Scoping is by role and happens server-side: a telecaller sees the persons
- * in the regions they cover, an MR sees the ones assigned to them. The app
- * never sends a region filter it could tamper with.
+ * every client — region is retired — and an MR sees the ones assigned to
+ * them, clamped server-side from the token.
  *
  * For a telecaller the list doubles as the call queue, so each row carries
  * the last call *they* made on that person. That comes from the Calls module
@@ -44,13 +44,13 @@ class PersonController extends Controller
         $filters = [
             'search' => $request->string('search')->trim()->value(),
             'type' => $request->input('type'),
-            'region_id' => $request->input('region_id'),
+            // 'region_id' => $request->input('region_id'), // region retired
             // Active only: the apps work a live list, and a deactivated
             // person is not someone to call on today.
             'status' => 'active',
         ];
 
-        // An MR works their own assignments, not their whole region.
+        // An MR works their own assignments.
         if ($user->isMr()) {
             $filters['assigned_mr_id'] = $user->id;
         }
@@ -92,7 +92,7 @@ class PersonController extends Controller
         $person = $this->persons->createForApp($request->user(), $request->payload());
 
         return ApiResponse::success(
-            new PersonResource($person->load(['clientType', 'region', 'assignedMr', 'assignedTelecaller'])),
+            new PersonResource($person->load(['clientType', 'assignedMr', 'assignedTelecaller'])),
             'Client added.',
             201,
         );
@@ -113,7 +113,7 @@ class PersonController extends Controller
         $updated = $this->persons->updateForApp($request->user(), $person, $request->payload());
 
         return ApiResponse::success(
-            new PersonResource($updated->load(['clientType', 'region', 'assignedMr', 'assignedTelecaller'])),
+            new PersonResource($updated->load(['clientType', 'assignedMr', 'assignedTelecaller'])),
             'Client updated.',
         );
     }

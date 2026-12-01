@@ -18,8 +18,8 @@ use Illuminate\View\View;
  * code (docs/modules/persons.md).
  *
  * The list goes through paginateForUser, so a telecaller with panel access
- * sees only clients in the regions they cover — the scope is enforced in the
- * service, not assembled here.
+ * sees every client: region, which used to clamp this, is retired and the
+ * list is unscoped in the service rather than assembled here.
  */
 class PersonController extends Controller
 {
@@ -35,7 +35,7 @@ class PersonController extends Controller
         $filters = [
             'search' => $request->string('search')->trim()->value(),
             'type' => $request->string('type')->value(),
-            'region_id' => $request->input('region_id'),
+            // 'region_id' => $request->input('region_id'), // region retired
             'assigned_mr_id' => $request->input('assigned_mr_id'),
             'assigned_telecaller_id' => $request->input('assigned_telecaller_id'),
             'status' => $request->string('status')->value(),
@@ -111,7 +111,7 @@ class PersonController extends Controller
             'types' => $currentType === null
                 ? $this->types->activeOptions()
                 : $this->types->optionsFor($currentType),
-            'regionOptions' => $this->regions->activeOptions(),
+            'regionOptions' => collect(), // region retired — see the form view
             'mrOptions' => $this->users->activeOfRole(UserRole::Mr),
             'telecallerOptions' => $this->users->activeOfRole(UserRole::Telecaller),
         ];

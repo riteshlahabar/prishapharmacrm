@@ -111,6 +111,8 @@ class MyClientsApiTest extends TestCase
      */
     public function test_ownership_is_not_narrowed_by_territory(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $elsewhere = Region::factory()->create();
         $mr = $this->mr(Region::factory()->create());
 

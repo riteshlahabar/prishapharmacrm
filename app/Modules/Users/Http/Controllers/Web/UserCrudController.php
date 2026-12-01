@@ -56,7 +56,7 @@ abstract class UserCrudController extends Controller
     {
         return view('users::form', $this->viewData([
             'user' => null,
-            'regionOptions' => $this->regions->activeOptions(),
+            'regionOptions' => collect(), // region retired
             'selectedRegions' => [],
         ]));
     }
@@ -76,7 +76,7 @@ abstract class UserCrudController extends Controller
 
         return view('users::show', $this->viewData([
             'user' => $model,
-            'regions' => $this->assignment->regionsFor($model),
+            'regions' => collect(), // region retired
         ]));
     }
 
@@ -86,8 +86,8 @@ abstract class UserCrudController extends Controller
 
         return view('users::form', $this->viewData([
             'user' => $model,
-            'regionOptions' => $this->regions->activeOptions(),
-            'selectedRegions' => $this->assignment->idsFor($model),
+            'regionOptions' => collect(), // region retired
+            'selectedRegions' => [], // region retired
         ]));
     }
 

@@ -33,20 +33,26 @@ class EloquentAttendanceRepository extends EloquentRepository implements Attenda
             $query->whereDate('date', '<=', $filters['date_to']);
         }
 
+        /* region retired:
+
         // An MR belongs to one region, so this filters through the owner.
         if (! empty($filters['region_id'])) {
             $query->whereHas('mr', fn (Builder $q) => $q->where('region_id', $filters['region_id']));
         }
 
+        */
+
         // The territory clamp a scoped viewer gets. An empty list means "no
         // regions yet", which must return nothing rather than everything —
         // the same contract as the Visits and Persons repositories.
+        /* region_scope retired — un-comment with its callers:
         if (array_key_exists('region_scope', $filters)) {
             $scope = (array) $filters['region_scope'];
             $scope === []
                 ? $query->whereRaw('1 = 0')
                 : $query->whereHas('mr', fn (Builder $q) => $q->whereIn('region_id', $scope));
         }
+        */
 
         if (($status = $filters['status'] ?? null) !== null && $status !== '') {
             match ($status) {
@@ -80,7 +86,7 @@ class EloquentAttendanceRepository extends EloquentRepository implements Attenda
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['mr.region'])
+            ->with(['mr'])
             ->orderByDesc('date')
             ->orderBy('mr_id')
             ->paginate($perPage)

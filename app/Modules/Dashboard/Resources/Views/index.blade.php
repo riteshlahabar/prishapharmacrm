@@ -33,11 +33,14 @@
                     <div>
                         <span class="f-light">
                             {{ $data['from']->isoFormat('D MMM') }} – {{ $data['to']->isoFormat('D MMM YYYY') }}
+                            {{-- Region label, retired with region. `$data['regions']`
+                                 still arrives (empty) from DashboardService.
                             @if($data['regions']->isNotEmpty())
                                 · <span style="text-transform: none">{{ $data['regions']->pluck('name')->join(', ') }}</span>
                             @elseif(! auth()->user()->isAdmin())
                                 · no regions assigned yet
                             @endif
+                            --}}
                         </span>
                     </div>
                     <div class="btn-group btn-group-sm" role="group" aria-label="Period">
@@ -61,9 +64,6 @@
                         <h5 class="mt-3">Nothing to chart yet</h5>
                         <p class="f-light mb-0">
                             No visits or calls were recorded in this period.
-                            @unless(auth()->user()->isAdmin())
-                                Only your own regions are counted here.
-                            @endunless
                         </p>
                     </div>
                 </div>

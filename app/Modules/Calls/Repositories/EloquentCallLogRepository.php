@@ -37,10 +37,16 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
             $query->whereDate('called_at', '<=', $filters['date_to']);
         }
 
+        /* region retired:
+
         // Region lives on the person, not the call.
         if (! empty($filters['region_id'])) {
             $query->whereHas('person', fn (Builder $q) => $q->where('region_id', $filters['region_id']));
         }
+
+        */
+
+        /* region_scope retired — un-comment with its callers:
 
         if (array_key_exists('region_scope', $filters)) {
             $scope = (array) $filters['region_scope'];
@@ -48,6 +54,8 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
                 ? $query->whereRaw('1 = 0')
                 : $query->whereHas('person', fn (Builder $q) => $q->whereIn('region_id', $scope));
         }
+
+        */
 
         // "Only follow-ups" and "only the ones already due" are separate
         // questions: the panel lists promises, the app's queue lists work.
@@ -74,7 +82,7 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['telecaller', 'person.region', 'products.product'])
+            ->with(['telecaller', 'person', 'products.product'])
             ->orderByDesc('called_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -243,7 +251,7 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
             'follow_up' => true,
             'follow_up_due' => $dueOnly,
         ])
-            ->with(['person.region', 'products.product'])
+            ->with(['person', 'products.product'])
             ->orderBy('follow_up_at')
             ->paginate($perPage)
             ->withQueryString();

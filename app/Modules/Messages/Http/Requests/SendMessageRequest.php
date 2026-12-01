@@ -33,7 +33,9 @@ class SendMessageRequest extends FormRequest
             'person_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('persons', 'id')->whereIn('region_id', $this->senderRegionIds()),
+                // Was clamped to the sender's regions:
+                // Rule::exists('persons', 'id')->whereIn('region_id', $this->senderRegionIds()),
+                Rule::exists('persons', 'id'),
             ],
             'call_log_id' => [
                 'nullable',
@@ -49,7 +51,7 @@ class SendMessageRequest extends FormRequest
     {
         return [
             'to_user_id.*' => 'That medical rep is not one you can write to.',
-            'person_id.exists' => 'That person is not in your regions.',
+            'person_id.exists' => 'That client no longer exists.',
             'call_log_id.exists' => 'That call is not one of yours.',
         ];
     }
@@ -68,8 +70,8 @@ class SendMessageRequest extends FormRequest
 
     /**
      * Asks the module's own rule rather than re-stating it in a where clause:
-     * "an MR in my regions, or the one assigned to the person I am writing
-     * about".
+     * "an active MR" — it was "an MR in my regions, or the one assigned to
+     * the person I am writing about" before region was retired.
      */
     private function recipientRule(): \Closure
     {

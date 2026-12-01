@@ -69,6 +69,8 @@ class MessageApiTest extends TestCase
 
     public function test_an_mr_outside_the_senders_regions_is_refused(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $elsewhere = $this->mr(Region::factory()->create());
 
         $this->actingAsApp($this->telecaller)->postJson('/api/v1/messages', [
@@ -146,6 +148,8 @@ class MessageApiTest extends TestCase
 
     public function test_an_attached_person_must_be_in_the_senders_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $elsewhere = Person::factory()->inRegion(Region::factory()->create())->create();
 
         $this->actingAsApp($this->telecaller)->postJson('/api/v1/messages', [
@@ -160,6 +164,8 @@ class MessageApiTest extends TestCase
 
     public function test_the_recipient_picker_lists_active_reps_in_the_senders_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $alsoMine = $this->mr($this->region);
         $this->mr(Region::factory()->create());
         $this->mr($this->region, ['is_active' => false]);

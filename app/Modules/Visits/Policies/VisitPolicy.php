@@ -28,8 +28,8 @@ class VisitPolicy
 
     /**
      * Territory, not authorship: Phase 3 settled that anyone covering the
-     * region may read a visit filed there, so a second MR on the same patch
-     * sees it too. An admin covers everything.
+     * region may read a visit filed there. With region retired the territory
+     * is the whole company — see `covers`.
      */
     public function view(User $user, Visit $visit): bool
     {
@@ -81,12 +81,19 @@ class VisitPolicy
             && ($user->isAdmin() || $this->covers($user, $visit));
     }
 
-    /** A visit sits in a region through the person it was filed against. */
+    /**
+     * A visit sat in a region through the person it was filed against.
+     * Region is retired, so there is no territory left to check and every
+     * signed-in viewer covers every visit. Restore the clamp by swapping the
+     * body back:
+     *
+     * $regionId = $visit->person?->region_id;
+     *
+     * return $regionId !== null
+     *     && in_array($regionId, $this->assignment->idsFor($user), false);
+     */
     private function covers(User $user, Visit $visit): bool
     {
-        $regionId = $visit->person?->region_id;
-
-        return $regionId !== null
-            && in_array($regionId, $this->assignment->idsFor($user), false);
+        return true;
     }
 }

@@ -58,6 +58,7 @@
                                             </span>
                                         </td>
                                     </tr>
+                                    {{-- Region row, retired with region
                                     <tr>
                                         <th>{{ $user->isTelecaller() ? 'Regions covered' : 'Region' }}</th>
                                         <td>
@@ -68,6 +69,7 @@
                                             @endforelse
                                         </td>
                                     </tr>
+                                    --}}
                                     <tr><th>Active app tokens</th><td>{{ $user->tokens()->count() }}</td></tr>
                                     <tr><th>Created</th><td>{{ $user->created_at?->format('d M Y, g:i A') ?? '—' }}</td></tr>
                                 </tbody>

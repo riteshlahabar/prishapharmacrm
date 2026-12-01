@@ -15,9 +15,8 @@ use Illuminate\Validation\Rule;
  * authenticated caller. `called_at` is absent for the same reason — the
  * server stamps it, so a device cannot back-date work.
  *
- * The person must be **in one of the caller's regions**, not merely exist:
- * the app only ever shows a scoped queue, so anything else is a tampered
- * payload (docs/modules/calls.md).
+ * The person must be active. It also had to be **in one of the caller's
+ * regions** until region was retired (docs/modules/calls.md).
  */
 class StoreCallLogRequest extends FormRequest
 {
@@ -32,9 +31,10 @@ class StoreCallLogRequest extends FormRequest
             'person_id' => [
                 'required',
                 'integer',
+                // Was also clamped to the caller's regions:
+                // ->whereIn('region_id', $this->callerRegionIds()),
                 Rule::exists('persons', 'id')
-                    ->where('is_active', true)
-                    ->whereIn('region_id', $this->callerRegionIds()),
+                    ->where('is_active', true),
             ],
             'status' => ['required', Rule::in(CallStatus::values())],
             'notes' => ['nullable', 'string', 'max:2000'],

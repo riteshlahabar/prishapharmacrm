@@ -31,7 +31,7 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
             });
         }
 
-        foreach (['type' => 'type', 'region_id' => 'region_id',
+        foreach (['type' => 'type', // 'region_id' => 'region_id' — region retired
             'assigned_mr_id' => 'assigned_mr_id', 'assigned_telecaller_id' => 'assigned_telecaller_id'] as $key => $column) {
             if (! empty($filters[$key])) {
                 $query->where($column, $filters[$key]);
@@ -47,15 +47,20 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
             $query->where(fn (Builder $q) => $q->whereNull('assigned_mr_id')->orWhereNull('assigned_telecaller_id'));
         }
 
-        /**
+        /*
          * Region scoping for the telecaller side: pass the regions a user
          * covers and they see nothing outside them. An empty array means "no
          * regions assigned", which must show nothing rather than everything.
+         *
+         * Retired with region — no caller passes `region_scope` any more
+         * (PersonService::paginateForUser). The clause is kept here so that
+         * un-commenting the callers is enough to bring the clamp back.
+         *
+         * if (array_key_exists('region_scope', $filters)) {
+         *     $scope = (array) $filters['region_scope'];
+         *     $scope === [] ? $query->whereRaw('1 = 0') : $query->whereIn('region_id', $scope);
+         * }
          */
-        if (array_key_exists('region_scope', $filters)) {
-            $scope = (array) $filters['region_scope'];
-            $scope === [] ? $query->whereRaw('1 = 0') : $query->whereIn('region_id', $scope);
-        }
 
         return $query;
     }
@@ -63,7 +68,7 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['clientType', 'region', 'assignedMr', 'assignedTelecaller'])
+            ->with(['clientType', 'assignedMr', 'assignedTelecaller'])
             ->latest()
             ->paginate($perPage)
             ->withQueryString();

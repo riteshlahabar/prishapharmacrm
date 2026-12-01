@@ -14,8 +14,8 @@ use Illuminate\Validation\Rule;
  * What the body may NOT carry:
  *  - the caller's own assignment — it comes from the token, like `mr_id` on
  *    a visit and `telecaller_id` on a call log;
- *  - `region_id` — derived in the service, so a device cannot file a client
- *    into a territory to make it visible;
+ *  - `region_id` — retired; a device sending one still gets a 422
+ *    rather than a silently ignored field;
  *  - `is_active` — a freshly added client is active.
  * Each is `prohibited` rather than ignored, so a client sending one gets a
  * 422 naming the field instead of silently having it dropped.
@@ -99,14 +99,14 @@ class StoreAppPersonRequest extends FormRequest
             'assigned_mr_id.prohibited' => 'You are the medical rep on a client you add.',
             'assigned_telecaller_id.exists' => 'The selected telecaller is not an active telecaller.',
             'assigned_telecaller_id.prohibited' => 'You are the telecaller on a client you add.',
-            'region_id.prohibited' => 'The region is set from the assigned rep, not from the app.',
+            'region_id.prohibited' => 'Region is no longer used.',
             'is_active.prohibited' => 'A new client is always active.',
         ];
     }
 
     /**
      * The fields the body is allowed to decide. The caller's own assignment,
-     * the region and `is_active` are added by `PersonService::createForApp`.
+     * and `is_active` are added by `PersonService::createForApp`.
      *
      * @return array<string, mixed>
      */

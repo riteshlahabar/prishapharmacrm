@@ -3,11 +3,15 @@
 namespace App\Modules\Reports\Support;
 
 /**
- * The six reports in one place: slug, title, and the columns each one shows.
+ * The five reports in one place: slug, title, and the columns each one shows.
  *
  * The column list drives the table head, the sort links **and** the CSV, so a
  * screen and its download cannot drift apart — a report whose export is
  * missing a column is the classic way these go wrong.
+ *
+ * Region is retired: the sixth report ("Region rollup") and the region columns
+ * on the rep, telecaller and coverage reports are commented out below rather
+ * than deleted, so the set can be restored in one place.
  */
 final class ReportDefinition
 {
@@ -24,7 +28,7 @@ final class ReportDefinition
                 'blurb' => 'Presence, visits and coverage per rep for the period.',
                 'columns' => [
                     'name' => ['label' => 'Medical Rep'],
-                    'region' => ['label' => 'Region'],
+                    // 'region' => ['label' => 'Region'], // region retired
                     'days_present' => ['label' => 'Days present', 'numeric' => true],
                     'hours' => ['label' => 'Hours', 'numeric' => true],
                     'avg_hours' => ['label' => 'Avg h/day', 'numeric' => true],
@@ -41,7 +45,7 @@ final class ReportDefinition
                 'blurb' => 'Calls, conversions and promised call-backs per telecaller.',
                 'columns' => [
                     'name' => ['label' => 'Telecaller'],
-                    'regions' => ['label' => 'Regions'],
+                    // 'regions' => ['label' => 'Regions'], // region retired
                     'calls' => ['label' => 'Calls', 'numeric' => true],
                     'persons_called' => ['label' => 'Clients', 'numeric' => true],
                     'calls_per_day' => ['label' => 'Calls/day', 'numeric' => true],
@@ -60,7 +64,7 @@ final class ReportDefinition
                 'columns' => [
                     'name' => ['label' => 'Client'],
                     'type' => ['label' => 'Type'],
-                    'region' => ['label' => 'Region'],
+                    // 'region' => ['label' => 'Region'], // region retired
                     'mobile' => ['label' => 'Mobile'],
                     'assigned_mr' => ['label' => 'Assigned rep'],
                     'last_visit' => ['label' => 'Last visit'],
@@ -69,20 +73,22 @@ final class ReportDefinition
                     'call_age' => ['label' => 'Days since', 'numeric' => true],
                 ],
             ],
-            'region' => [
-                'title' => 'Region rollup',
-                'blurb' => 'Headcount, contacts and activity per territory.',
-                'columns' => [
-                    'name' => ['label' => 'Region'],
-                    'code' => ['label' => 'Code'],
-                    'mrs' => ['label' => 'Reps', 'numeric' => true],
-                    'telecallers' => ['label' => 'Telecallers', 'numeric' => true],
-                    'persons' => ['label' => 'Clients', 'numeric' => true],
-                    'visits' => ['label' => 'Visits', 'numeric' => true],
-                    'calls' => ['label' => 'Calls', 'numeric' => true],
-                    'touches_per_person' => ['label' => 'Touches/client', 'numeric' => true],
-                ],
-            ],
+            // Region rollup — retired with region. Un-comment to restore it
+            // (ReportService::regionRollup and its view are still in place).
+            // 'region' => [
+            //     'title' => 'Region rollup',
+            //     'blurb' => 'Headcount, contacts and activity per territory.',
+            //     'columns' => [
+            //         'name' => ['label' => 'Region'],
+            //         'code' => ['label' => 'Code'],
+            //         'mrs' => ['label' => 'Reps', 'numeric' => true],
+            //         'telecallers' => ['label' => 'Telecallers', 'numeric' => true],
+            //         'persons' => ['label' => 'Clients', 'numeric' => true],
+            //         'visits' => ['label' => 'Visits', 'numeric' => true],
+            //         'calls' => ['label' => 'Calls', 'numeric' => true],
+            //         'touches_per_person' => ['label' => 'Touches/client', 'numeric' => true],
+            //     ],
+            // ],
             'follow-ups' => [
                 'title' => 'Follow-up compliance',
                 'blurb' => 'Were promised call-backs actually made, and on time?',

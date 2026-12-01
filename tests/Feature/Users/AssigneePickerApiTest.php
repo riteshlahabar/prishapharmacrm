@@ -18,6 +18,8 @@ class AssigneePickerApiTest extends TestCase
 {
     public function test_a_telecaller_gets_every_active_mr_with_their_region(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $pune = Region::factory()->create(['name' => 'Pune']);
         $mumbai = Region::factory()->create(['name' => 'Mumbai']);
 
@@ -45,6 +47,8 @@ class AssigneePickerApiTest extends TestCase
 
     public function test_an_mr_gets_every_active_telecaller_with_all_their_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $pune = Region::factory()->create(['name' => 'Pune']);
         $nashik = Region::factory()->create(['name' => 'Nashik']);
 
@@ -71,7 +75,8 @@ class AssigneePickerApiTest extends TestCase
             ->assertOk()
             ->json('data.0');
 
-        $this->assertSame(['id', 'name', 'mobile', 'regions'], array_keys($row));
+        // 'regions' left the row with region.
+        $this->assertSame(['id', 'name', 'mobile'], array_keys($row));
     }
 
     /** Asking for your own role is a 403, not an empty list. */

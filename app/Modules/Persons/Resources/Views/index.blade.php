@@ -1,6 +1,6 @@
 {{--
     The client book — doctors, hospitals, medical stores and whatever other
-    types the master holds. Filters cover type, region, both assignees and
+    types the master holds. Filters cover type, both assignees and
     status. "Client" is the panel's word for what the code calls a person
     (docs/modules/persons.md).
 --}}
@@ -36,7 +36,7 @@
                                 <h5>Clients</h5>
                                 <span class="f-light">
                                     {{ $clients->total() }} client(s) on record
-                                    @unless(auth()->user()->isAdmin()) in your regions @endunless
+                                    {{-- "in your regions" — region retired --}}
                                 </span>
                             </div>
                             <div class="card-toolbar-actions">
@@ -72,6 +72,7 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                {{-- Region filter, retired with region
                                 <div class="col-md-2">
                                     <select class="form-select" name="region_id">
                                         <option value="">All regions</option>
@@ -82,6 +83,7 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                --}}
                                 <div class="col-md-2">
                                     <select class="form-select" name="assigned_mr_id">
                                         <option value="">All reps</option>
@@ -123,7 +125,7 @@
                                         <th>Type</th>
                                         <th>Mobile</th>
                                         <th>City</th>
-                                        <th>Region</th>
+                                        {{-- <th>Region</th> region retired --}}
                                         <th>Medical Rep</th>
                                         <th>Telecaller</th>
                                         <th>Status</th>
@@ -142,6 +144,7 @@
                                         <td><span class="badge {{ $person->typeBadgeClass() }}">{{ $person->typeLabel() }}</span></td>
                                         <td>{{ $person->mobile ?? '—' }}</td>
                                         <td>{{ $person->city ?? '—' }}</td>
+                                        {{-- Region cell, retired with region
                                         <td>
                                             @if($person->region)
                                                 <span class="badge badge-light-primary">{{ $person->region->code }}</span>
@@ -149,6 +152,7 @@
                                                 <span class="f-light">—</span>
                                             @endif
                                         </td>
+                                        --}}
                                         <td>{{ $person->assignedMr?->name ?? '—' }}</td>
                                         <td>{{ $person->assignedTelecaller?->name ?? '—' }}</td>
                                         <td>
@@ -184,7 +188,7 @@
                                         </td>
                                     </tr>
                                     @empty
-                                    <tr><td class="text-center py-4" colspan="9">No clients match these filters.</td></tr>
+                                    <tr><td class="text-center py-4" colspan="8">No clients match these filters.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

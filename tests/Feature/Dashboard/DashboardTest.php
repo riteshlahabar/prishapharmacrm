@@ -70,6 +70,8 @@ class DashboardTest extends TestCase
     /** Counts are clamped, so a tile and the screen it links to agree. */
     public function test_a_telecallers_counts_stay_inside_their_regions(): void
     {
+        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
+
         $mine = Region::factory()->create();
         $telecaller = $this->telecaller([$mine]);
 
