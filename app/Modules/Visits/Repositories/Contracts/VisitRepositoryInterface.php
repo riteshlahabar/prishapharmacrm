@@ -45,4 +45,11 @@ interface VisitRepositoryInterface extends RepositoryInterface
      * @return Collection<int, Visit>
      */
     public function lastVisitPerPerson(array $personIds): Collection;
+
+    /**
+     * Geotagged visits with no address looked up yet, newest first.
+     *
+     * @return Collection<int, Visit>
+     */
+    public function awaitingAddress(int $limit = 50): Collection;
 }

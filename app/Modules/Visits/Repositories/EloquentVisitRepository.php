@@ -209,4 +209,24 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
                 ->all(),
         ];
     }
+
+    /**
+     * Geotagged visits nobody has looked up an address for yet, newest
+     * first — the backfill command's work queue.
+     *
+     * Rows already asked about are excluded by the stamp, not by the address
+     * being null: a point OpenStreetMap has nothing mapped at would
+     * otherwise come back on every run forever.
+     */
+    public function awaitingAddress(int $limit = 50): Collection
+    {
+        return $this->query()
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereNull('location_address')
+            ->whereNull('location_address_fetched_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
 }

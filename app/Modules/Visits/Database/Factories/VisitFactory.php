@@ -84,4 +84,25 @@ class VisitFactory extends Factory
     {
         return $this->state(['out_time' => null]);
     }
+
+    /** A visit whose address has already been resolved from its coordinates. */
+    public function withAddress(string $address = 'MG Road, Andheri West, Mumbai, Maharashtra, 400058'): static
+    {
+        return $this->state([
+            'location_address' => $address,
+            'location_address_fetched_at' => now(),
+        ]);
+    }
+
+    /**
+     * Asked about, and OpenStreetMap had nothing: the stamp without the
+     * address. `needsAddressLookup()` must read false on this.
+     */
+    public function addressNotFound(): static
+    {
+        return $this->state([
+            'location_address' => null,
+            'location_address_fetched_at' => now(),
+        ]);
+    }
 }

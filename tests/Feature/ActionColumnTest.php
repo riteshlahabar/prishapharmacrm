@@ -23,6 +23,8 @@ use Tests\TestCase;
 class ActionColumnTest extends TestCase
 {
     /**
+     * Every index whose action column carries tiles.
+     *
      * @return array<string, array{string}>
      */
     public static function indexRoutes(): array
@@ -38,6 +40,21 @@ class ActionColumnTest extends TestCase
         ];
     }
 
+    /**
+     * The subset that has a delete tile at all. Visits dropped out when
+     * panel delete was retired (2026-12-01): there is no destructive tile
+     * on that list any more, so there is no `.txt-danger` to get wrong.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function routesWithDelete(): array
+    {
+        $routes = self::indexRoutes();
+        unset($routes['visits']);
+
+        return $routes;
+    }
+
     #[DataProvider('indexRoutes')]
     public function test_an_index_wraps_its_action_tiles_in_a_flex_row(string $url): void
     {
@@ -49,7 +66,7 @@ class ActionColumnTest extends TestCase
             "{$url}: action controls are .btn-icon tiles");
     }
 
-    #[DataProvider('indexRoutes')]
+    #[DataProvider('routesWithDelete')]
     public function test_a_delete_tile_never_uses_cubas_txt_danger(string $url): void
     {
         $html = $this->renderIndex($url);

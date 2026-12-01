@@ -28,6 +28,12 @@ class VisitResource extends JsonResource
             'duration_minutes' => $v->durationMinutes(),
             'latitude' => $v->latitude,
             'longitude' => $v->longitude,
+            // The street address behind those numbers, resolved once on the
+            // server (docs/visit-address.md). Null while it is still being
+            // looked up, or when OpenStreetMap had nothing mapped there —
+            // the app falls back to the coordinates, as the panel does.
+            'location_address' => $v->location_address,
+            'location_label' => $v->locationLabel(),
             'location_fetched_at' => $v->location_fetched_at?->toIso8601String(),
             'has_photo' => $v->hasPhoto(),
             // Where to fetch it, not the bytes: a list of twenty visits must

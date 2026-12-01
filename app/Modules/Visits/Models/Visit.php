@@ -18,8 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'mr_id', 'person_id', 'visit_date', 'purpose', 'in_time', 'out_time',
-    'latitude', 'longitude', 'location_fetched_at', 'photo_path',
-    'photo_taken_at', 'notes',
+    'latitude', 'longitude', 'location_fetched_at', 'location_address',
+    'location_address_fetched_at', 'photo_path', 'photo_taken_at', 'notes',
 ])]
 #[UseFactory(VisitFactory::class)]
 class Visit extends Model
@@ -35,6 +35,7 @@ class Visit extends Model
             'visit_date' => 'date',
             'purpose' => VisitPurpose::class,
             'location_fetched_at' => 'datetime',
+            'location_address_fetched_at' => 'datetime',
             'photo_taken_at' => 'datetime',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
@@ -70,6 +71,48 @@ class Visit extends Model
     public function hasLocation(): bool
     {
         return $this->latitude !== null && $this->longitude !== null;
+    }
+
+    public function hasAddress(): bool
+    {
+        return $this->location_address !== null && $this->location_address !== '';
+    }
+
+    /**
+     * Whether the address is still worth asking OpenStreetMap about. False
+     * once we have one, and false once we have asked and it had nothing —
+     * the stamp without the address is the record of that, and re-asking
+     * every page view would just burn the rate limit.
+     */
+    public function needsAddressLookup(): bool
+    {
+        return $this->hasLocation()
+            && ! $this->hasAddress()
+            && $this->location_address_fetched_at === null;
+    }
+
+    /**
+     * What the panel and the app print for "where". The address when we have
+     * one, the coordinates when we do not — never blank, because a visit
+     * that carried a GPS reading did record *something* about where it was.
+     */
+    public function locationLabel(): string
+    {
+        if ($this->hasAddress()) {
+            return (string) $this->location_address;
+        }
+
+        return $this->hasLocation()
+            ? $this->latitude.', '.$this->longitude
+            : 'Not captured';
+    }
+
+    /** The raw reading, for the line under the address. */
+    public function coordinatesLabel(): string
+    {
+        return $this->hasLocation()
+            ? $this->latitude.', '.$this->longitude
+            : '—';
     }
 
     /**

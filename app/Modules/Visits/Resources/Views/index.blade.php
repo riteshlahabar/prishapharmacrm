@@ -155,8 +155,11 @@
                                         <td>{{ $visit->durationLabel() }}</td>
                                         <td>
                                             @if($visit->hasLocation())
+                                                {{-- The address on hover when the server has
+                                                     resolved one, the coordinates until then.
+                                                     Stored, so this costs no lookup per row. --}}
                                                 <a class="map-pin" target="_blank" rel="noopener noreferrer"
-                                                   title="{{ $visit->latitude }}, {{ $visit->longitude }}"
+                                                   title="{{ $visit->locationLabel() }}"
                                                    href="{{ $visit->mapsUrl() }}">
                                                     <i data-feather="map-pin"></i>
                                                 </a>
@@ -174,18 +177,13 @@
                                             @endif
                                         </td>
                                         <td class="text-end">
+                                            {{-- View only. Delete retired
+                                                 2026-12-01 along with its
+                                                 route — a filed visit is not
+                                                 the office's to remove. --}}
                                             <div class="table-actions">
                                                 <a class="btn btn-link btn-icon btn-sm" title="View"
                                                    href="{{ route('visits.show', $visit->id) }}"><i data-feather="eye"></i></a>
-                                                @can('visits.delete')
-                                                <form class="d-inline" method="POST" action="{{ route('visits.destroy', $visit->id) }}"
-                                                      onsubmit="return confirm('Delete this visit? This cannot be undone.');">
-                                                    @csrf @method('DELETE')
-                                                    <button class="btn btn-link btn-icon btn-icon-danger btn-sm" type="submit" title="Delete">
-                                                        <i data-feather="trash-2"></i>
-                                                    </button>
-                                                </form>
-                                                @endcan
                                             </div>
                                         </td>
                                     </tr>

@@ -8,6 +8,7 @@ use App\Modules\Products\Models\Product;
 use App\Modules\Regions\Models\Region;
 use App\Modules\Users\Models\User;
 use App\Modules\Visits\Models\Visit;
+use App\Modules\Visits\Services\Contracts\VisitServiceInterface;
 use Tests\TestCase;
 
 /**
@@ -197,7 +198,9 @@ class ProductLineTest extends TestCase
 
         $visit = Visit::firstOrFail();
 
-        $this->actingAs($this->admin())->delete("/visits/{$visit->id}");
+        // Through the service: the panel's delete route was retired
+        // (2026-12-01), but the cascade still has to hold for the console.
+        $this->app->make(VisitServiceInterface::class)->delete($visit->id);
 
         $this->assertDatabaseCount('visit_products', 0);
         $this->assertDatabaseHas('products', ['id' => $product->id]);

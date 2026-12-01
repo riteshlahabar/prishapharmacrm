@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Core\Support\AssetVersion;
+use App\Core\Support\Geo\Contracts\ReverseGeocoderInterface;
+use App\Core\Support\Geo\NominatimReverseGeocoder;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -14,7 +16,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Shared infrastructure, not a module's: visits geo-stamp today and
+        // attendance punches carry the same two columns. Bound here so a
+        // swap to another provider is this one line (DIP) — every caller
+        // only ever sees ReverseGeocoderInterface.
+        $this->app->singleton(ReverseGeocoderInterface::class, function (): ReverseGeocoderInterface {
+            $config = config('services.nominatim');
+
+            return new NominatimReverseGeocoder(
+                endpoint: (string) $config['endpoint'],
+                userAgent: (string) $config['user_agent'],
+                timeout: (int) $config['timeout'],
+                cacheDays: (int) $config['cache_days'],
+                enabled: (bool) $config['enabled'],
+            );
+        });
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Modules\Products\Services\Contracts\ProductServiceInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
 use App\Modules\Users\Models\User;
 use App\Modules\Visits\Enums\VisitPurpose;
+use App\Modules\Visits\Jobs\ResolveVisitAddress;
 use App\Modules\Visits\Models\Visit;
 use App\Modules\Visits\Repositories\Contracts\VisitRepositoryInterface;
 use App\Modules\Visits\Services\Contracts\VisitPhotoStoreInterface;
@@ -69,6 +70,14 @@ class VisitService implements VisitServiceInterface
         ]);
 
         $this->syncProducts($visit, $data['products'] ?? []);
+
+        // The address behind the coordinates, after the phone has been
+        // answered. `afterResponse` and not a queued job on purpose — see
+        // ResolveVisitAddress. The visit is already saved either way: an
+        // address is a convenience, not part of the record.
+        if ($visit->hasLocation()) {
+            ResolveVisitAddress::dispatch($visit->id)->afterResponse();
+        }
 
         return $visit->load('products.product');
     }

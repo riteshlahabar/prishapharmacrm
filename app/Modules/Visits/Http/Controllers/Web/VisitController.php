@@ -7,14 +7,14 @@ use App\Modules\Regions\Services\Contracts\RegionServiceInterface;
 use App\Modules\Users\Enums\UserRole;
 use App\Modules\Users\Repositories\Contracts\UserRepositoryInterface;
 use App\Modules\Visits\Enums\VisitPurpose;
+use App\Modules\Visits\Services\Contracts\VisitAddressResolverInterface;
 use App\Modules\Visits\Services\Contracts\VisitServiceInterface;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Admin visit report. Visits are filed by the MR app, so the panel reads and
- * (with the permission) deletes, but never creates.
+ * Admin visit report. Visits are filed by the MR app, so the panel only ever
+ * reads them — it neither creates nor deletes (see `destroy` below).
  *
  * The list, the summary counters and the detail page all go through the
  * *ForUser methods, so a telecaller with visits.view sees only visits on
@@ -26,6 +26,9 @@ class VisitController extends Controller
         private readonly VisitServiceInterface $visits,
         private readonly RegionServiceInterface $regions,
         private readonly UserRepositoryInterface $users,
+        // Only the detail page asks it anything: a lookup per row would make
+        // a page of 25 visits wait 25 seconds on OpenStreetMap.
+        private readonly VisitAddressResolverInterface $addresses,
     ) {}
 
     public function index(Request $request): View
@@ -53,16 +56,31 @@ class VisitController extends Controller
 
     public function show(Request $request, int|string $visit): View
     {
+        $record = $this->visits->findForUser($request->user(), $visit);
+
+        // Catch-up for visits filed before this feature, and for any whose
+        // after-response lookup never ran. One page view, one HTTP call, and
+        // only while the address is still unknown — `resolve` is a no-op once
+        // it has an answer, including an empty one. Bulk is the console's
+        // job: `php artisan visits:backfill-addresses`.
         return view('visits::show', [
-            'visit' => $this->visits->findForUser($request->user(), $visit),
+            'visit' => $this->addresses->resolve($record),
         ]);
     }
 
-    /** Resolved through the scope first: you cannot delete what you cannot see. */
-    public function destroy(Request $request, int|string $visit): RedirectResponse
-    {
-        $this->visits->delete($this->visits->findForUser($request->user(), $visit)->id);
-
-        return redirect()->route('visits.index')->with('success', 'Visit deleted.');
-    }
+    /*
+     * `destroy` retired with the panel's delete buttons (2026-12-01). A
+     * filed visit is a record of where a rep stood on a day; correcting one
+     * is the rep's own amendment in the app, not the office quietly removing
+     * it. The route is commented out too, so the endpoint is gone rather
+     * than merely unlinked — restore both together if the office ever needs
+     * it back, and the `visits.delete` permission is still seeded for it.
+     *
+     * public function destroy(Request $request, int|string $visit): RedirectResponse
+     * {
+     *     $this->visits->delete($this->visits->findForUser($request->user(), $visit)->id);
+     *
+     *     return redirect()->route('visits.index')->with('success', 'Visit deleted.');
+     * }
+     */
 }

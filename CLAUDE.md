@@ -47,21 +47,23 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
 `2026-12-01` Region **retired** — commented out, not deleted; every telecaller
   now sees every client. Rotated out: `history/2026-12-region-retired.md`.
 `2026-12-01` Add Client takes a **standard address**: `address`, `area`,
-  `landmark`, `city`, `state`, `pincode` (`digits:6`, text, indexed), every
-  line nullable. One definition in `Requests/Concerns/BuildsAddress`, used
-  by the panel and both app requests; `Person::fullAddress()` joins them and
-  the API adds `full_address` beside the six keys. The list gained a pincode
-  filter and searches area/state/pincode. Contract: `docs/client-address.md`.
+  `landmark`, `city`, `state`, `pincode` (`digits:6`, indexed), all
+  nullable. Defined once in `Requests/Concerns/BuildsAddress` for the panel
+  and both apps; `Person::fullAddress()` joins them, API adds
+  `full_address`. List filters + searches on them. `docs/client-address.md`.
 
-`2026-12-01` **Import / export** in three formats (.csv, .xlsx, .xls — adds
-  `phpoffice/phpspreadsheet`): clients and products both ways, the call
-  report out only. Mechanics in `app/Core/Support/Sheet/` (`SheetWriter`,
-  `SheetReader` over a `RowSource` per format, `RowImporter`,
-  `ImportReport`); per module a `*SheetColumns` list drives export, import
-  **and** template. Exports post the list's filters through the same
-  `*ForUser` clamp; imports upsert on mobile / name and report per row with
-  line numbers. Five new permissions — **re-run the Access seeders**.
-  Contract: `docs/import-export.md`.
+`2026-12-01` **Import / export** .csv/.xlsx/.xls (adds
+  `phpoffice/phpspreadsheet`): clients + products both ways, call report out
+  only. Mechanics in `app/Core/Support/Sheet/`; per module a `*SheetColumns`
+  list drives export, import **and** template. Exports reuse the list's
+  `*ForUser` clamp; imports upsert on mobile / name, reporting per row. Five
+  new permissions — **re-run the Access seeders**. `docs/import-export.md`.
+
+`2026-12-01` **Visit address**: lat/long reverse geocoded by **keyless OSM
+  Nominatim** (`app/Core/Support/Geo/`) into `visits.location_address`,
+  shown above the raw reading in panel + MR app. `->afterResponse()`, not
+  queued (no worker); bulk `visits:backfill-addresses`. **Panel delete
+  retired** — buttons and `destroy` route commented out. `visit-address.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

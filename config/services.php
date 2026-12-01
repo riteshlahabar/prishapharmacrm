@@ -35,4 +35,31 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Nominatim (OpenStreetMap) reverse geocoding
+    |--------------------------------------------------------------------------
+    |
+    | Turns the lat/long a phone stamps on a visit into an address line. OSM,
+    | not Google: no key, no billing account, nothing secret to leak. Its
+    | usage policy wants a User-Agent that identifies us and at most one
+    | request a second — both enforced in NominatimReverseGeocoder.
+    |
+    | Set NOMINATIM_ENABLED=false on a closed network and the panel falls
+    | back to showing coordinates, which is what it did before.
+    |
+    */
+
+    'nominatim' => [
+        'enabled' => env('NOMINATIM_ENABLED', true),
+        'endpoint' => env('NOMINATIM_ENDPOINT', 'https://nominatim.openstreetmap.org/reverse'),
+        // Nominatim bans traffic it cannot identify. An address they can
+        // reach us on is what their policy asks for.
+        'user_agent' => env('NOMINATIM_USER_AGENT', 'PrishaPharmaCRM/1.0 (admin@gmail.com)'),
+        'timeout' => (int) env('NOMINATIM_TIMEOUT', 8),
+        // An address does not move. Ninety days is a compromise with OSM
+        // correcting a road name, not with the shop relocating.
+        'cache_days' => (int) env('NOMINATIM_CACHE_DAYS', 90),
+    ],
+
 ];

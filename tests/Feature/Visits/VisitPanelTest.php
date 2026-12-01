@@ -5,6 +5,7 @@ namespace Tests\Feature\Visits;
 use App\Modules\Persons\Models\Person;
 use App\Modules\Regions\Models\Region;
 use App\Modules\Visits\Models\Visit;
+use App\Modules\Visits\Services\Contracts\VisitServiceInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
@@ -86,43 +87,36 @@ class VisitPanelTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_deleting_needs_its_own_permission(): void
+    /**
+     * Delete retired 2026-12-01. Not merely unlinked from the two pages —
+     * the route is gone, so an admin who kept the old URL cannot post to it
+     * either. A filed visit is evidence of where a rep stood; the rep amends
+     * their own entry in the app, the office does not remove it.
+     */
+    public function test_the_panel_cannot_delete_a_visit(): void
     {
         $visit = Visit::factory()->forPerson(Person::factory()->create())->create();
-        $telecaller = $this->telecaller([Region::factory()->create()]);
-        $this->grant($telecaller, 'visits.view');
 
-        $this->actingAs($telecaller)->delete("/visits/{$visit->id}")->assertForbidden();
+        // 405: `GET /visits/{id}` still exists, DELETE on it no longer does.
+        $this->actingAs($this->admin())
+            ->delete("/visits/{$visit->id}")
+            ->assertStatus(405);
 
         $this->assertDatabaseHas('visits', ['id' => $visit->id]);
     }
 
-    public function test_an_admin_deletes_a_visit(): void
+    public function test_neither_visit_page_offers_a_delete_button(): void
     {
         $visit = Visit::factory()->forPerson(Person::factory()->create())->create();
+        $admin = $this->admin();
 
-        $this->actingAs($this->admin())
-            ->delete("/visits/{$visit->id}")
-            ->assertRedirect(route('visits.index'));
+        $this->actingAs($admin)->get('/visits')
+            ->assertOk()
+            ->assertDontSee('Delete', false);
 
-        $this->assertDatabaseMissing('visits', ['id' => $visit->id]);
-    }
-
-    /** You cannot delete what you cannot see: resolved through the scope first. */
-    public function test_a_scoped_viewer_cannot_delete_outside_their_territory(): void
-    {
-        $this->markTestSkipped('Region retired: every telecaller now sees every client. Un-comment the region clamp (PersonService::paginateForUser and friends) to restore this.');
-
-        $telecaller = $this->telecaller([Region::factory()->create()]);
-        $this->grant($telecaller, 'visits.view', 'visits.delete');
-
-        $hidden = Visit::factory()
-            ->forPerson(Person::factory()->inRegion(Region::factory()->create())->create())
-            ->create();
-
-        $this->actingAs($telecaller)->delete("/visits/{$hidden->id}")->assertNotFound();
-
-        $this->assertDatabaseHas('visits', ['id' => $hidden->id]);
+        $this->actingAs($admin)->get("/visits/{$visit->id}")
+            ->assertOk()
+            ->assertDontSee('Delete visit');
     }
 
     public function test_the_visit_page_shows_the_photo_and_a_map(): void
@@ -215,7 +209,12 @@ class VisitPanelTest extends TestCase
         $this->get(route('visits.photo', $visit->id))->assertRedirect(route('login'));
     }
 
-    /** Deleting the visit takes its photo off the disk with it. */
+    /**
+     * Deleting a visit takes its photo off the disk with it. No route reaches
+     * this any more (delete retired 2026-12-01), so the service is called
+     * directly — the rule still has to hold for the console and for whatever
+     * asks next.
+     */
     public function test_deleting_a_visit_removes_its_photo(): void
     {
         Storage::fake('local');
@@ -227,8 +226,9 @@ class VisitPanelTest extends TestCase
             ->withPhoto($path)
             ->create();
 
-        $this->actingAs($this->admin())->delete("/visits/{$visit->id}")->assertRedirect(route('visits.index'));
+        $this->app->make(VisitServiceInterface::class)->delete($visit->id);
 
+        $this->assertDatabaseMissing('visits', ['id' => $visit->id]);
         Storage::disk('local')->assertMissing($path);
     }
 

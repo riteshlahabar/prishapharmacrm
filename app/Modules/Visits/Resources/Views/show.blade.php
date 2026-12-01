@@ -67,13 +67,32 @@
                                             <span class="f-light">({{ $visit->durationLabel() }})</span>
                                         </td>
                                     </tr>
+                                    {{-- The address first, because that is what a
+                                         person reads; the raw reading under it,
+                                         because that is what was actually
+                                         recorded. See docs/visit-address.md. --}}
                                     <tr>
-                                        <th>Location</th>
+                                        <th>Address</th>
+                                        <td>
+                                            @if($visit->hasAddress())
+                                                <a target="_blank" rel="noopener noreferrer"
+                                                   href="{{ $visit->mapsUrl() }}">{{ $visit->location_address }}</a>
+                                            @elseif($visit->hasLocation())
+                                                <span class="f-light">
+                                                    No address found for these coordinates.
+                                                </span>
+                                            @else
+                                                Not captured
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Coordinates</th>
                                         <td>
                                             @if($visit->hasLocation())
                                                 <a target="_blank" rel="noopener noreferrer"
                                                    href="{{ $visit->mapsUrl() }}">
-                                                    {{ $visit->latitude }}, {{ $visit->longitude }}
+                                                    {{ $visit->coordinatesLabel() }}
                                                 </a>
                                             @else
                                                 Not captured
@@ -107,15 +126,13 @@
                         </div>
                     </div>
 
+                    {{-- No delete here (retired 2026-12-01). A filed visit is
+                         the record of where a rep stood on a day; the rep
+                         amends their own entry in the app, and the office
+                         reads. The route is commented out too — see
+                         Routes/web.php. --}}
                     <div class="card-footer text-end">
                         <a class="btn btn-light" href="{{ route('visits.index') }}">Back to Visits</a>
-                        @can('visits.delete')
-                        <form class="d-inline" method="POST" action="{{ route('visits.destroy', $visit->id) }}"
-                              onsubmit="return confirm('Delete this visit? This cannot be undone.');">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-outline-primary txt-danger" type="submit">Delete visit</button>
-                        </form>
-                        @endcan
                     </div>
                 </div>
 
@@ -167,6 +184,16 @@
 
                     @if($visit->hasLocation())
                     <div class="card-body">
+                        @if($visit->hasAddress())
+                        {{-- The same address as the table above, repeated here
+                             because this is where a person looks when they are
+                             asking "where is this?" of the map. --}}
+                        <p class="mb-2">
+                            <i data-feather="map-pin" class="me-1"></i>
+                            {{ $visit->location_address }}
+                        </p>
+                        @endif
+
                         {{-- OpenStreetMap: it embeds with no API key, so the
                              panel needs no billing account and no key in its
                              HTML (Visit::mapEmbedUrl). It does need the
