@@ -118,6 +118,21 @@ class UserService implements UserServiceInterface
     }
 
     /**
+     * An active account in this role with that e-mail, or null.
+     *
+     * The address is looked up first and the role and state checked after,
+     * so "that address belongs to a telecaller" and "there is no such
+     * account" are the same answer to a caller: a client import must not
+     * become a way to probe the staff list.
+     */
+    public function findActiveOfRoleByEmail(UserRole $role, string $email): ?User
+    {
+        $user = $this->users->findByEmail(mb_strtolower(trim($email)));
+
+        return $user?->role === $role && $user->is_active ? $user : null;
+    }
+
+    /**
      * Whitelist of writable columns. The role always comes from the caller's
      * route, never from the request body, and `region_id` is left out: region
      * coverage goes through RegionAssignmentService, which knows the shape

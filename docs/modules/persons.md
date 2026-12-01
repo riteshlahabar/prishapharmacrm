@@ -15,28 +15,32 @@ person. Routes are `clients.*`; the permissions stay `persons.*`.
 | API list, both apps | `Http/Controllers/Api/PersonController` | ✅ |
 | app add + edit | `Services/PersonService.php` | ✅ |
 | standard address | `Requests/Concerns/BuildsAddress` | ✅ |
+| import + export, 3 formats | `import-export.md` | ✅ |
 
 ## Notes
 Columns: `schema.md`. `type` holds a `client_types.slug`, a master the
 panel edits (`modules/client-types.md`). The `clientType()`
-relation gives the label and badge, and list queries eager load it. Its
-`has_specialization` flag decides whether the column is kept at all.
+relation gives the label and badge; list queries eager load it. Its
+`has_specialization` flag decides whether the column is kept.
 
-`paginateForUser()` is unscoped — region is retired, so every signed-in user
-sees the whole master. Assignee validation checks the target's **role**.
+`paginateForUser()` is unscoped — region is retired, so everyone sees the
+whole master. Assignee validation checks the target's **role**.
 
-The address is the six standard lines, all optional, defined once in
-`Http/Requests/Concerns/BuildsAddress`: **`client-address.md`**.
+The six address lines, all optional, are defined once in
+`Concerns/BuildsAddress`: **`client-address.md`**.
 
-The P2 migration *renames* `customers` and its columns, so a deployment
-keeps its rows; converted rows arrive as `type=doctor` and need re-typing.
+The P2 migration *renames* `customers`, so a deployment keeps its rows;
+converted rows arrive as `type=doctor` and need re-typing.
 
 `/api/v1/persons` reuses `paginateForUser`, active only, and adds
 `last_call` via the **Calls contract** (`api/v1-telecaller.md`). `show` and
-`edit` go through `findForUser` (`PersonPolicy::view`); denial reads as 404.
+`edit` go through `findForUser`; denial reads as 404.
 
 `createForApp` and `updateForApp` are the apps' only writes; both clamp on
 **ownership** — anyone else's client is a 404 (`api/v1-clients.md`).
 
+Files upsert on **mobile**; the export obeys the list filters —
+`import-export.md`.
+
 ## Next
-Done. Apps add and correct their own clients; the rest is panel work.
+Done. Apps add and correct their own clients.

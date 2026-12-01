@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Every `call_logs` query in the application lives here.
@@ -87,6 +88,23 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    /**
+     * Every matching call, lazily — the export's query.
+     *
+     * Newest first, the order the report is read in, and `lazy()` chunks it
+     * so a year of calls never lands in memory whole. The product lines come
+     * along eager-loaded: the file names them in one cell, and fetching them
+     * per row would be an N+1 the size of the export.
+     */
+    public function streamMatching(array $filters = []): LazyCollection
+    {
+        return $this->applyFilters($this->query(), $filters)
+            ->with(['telecaller', 'person', 'products.product'])
+            ->orderByDesc('called_at')
+            ->orderByDesc('id')
+            ->lazy();
     }
 
     /**

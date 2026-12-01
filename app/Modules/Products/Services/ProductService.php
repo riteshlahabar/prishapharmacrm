@@ -8,6 +8,7 @@ use App\Modules\Products\Repositories\Contracts\ProductRepositoryInterface;
 use App\Modules\Products\Services\Contracts\ProductServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 class ProductService implements ProductServiceInterface
 {
@@ -16,6 +17,12 @@ class ProductService implements ProductServiceInterface
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
         return $this->products->paginate($perPage, $filters);
+    }
+
+    /** The export's rows: the list's filters, lazily and unpaged. */
+    public function stream(array $filters = []): LazyCollection
+    {
+        return $this->products->streamMatching($filters);
     }
 
     public function find(int|string $id): Product

@@ -47,6 +47,16 @@ interface UserServiceInterface
     public function activeOfRole(UserRole $role): Collection;
 
     /**
+     * An active account in this role with that e-mail, or null.
+     *
+     * How another module names a colleague in a file an admin typed: the
+     * client import resolves "Assigned MR" from an address, which is unique
+     * and is already what the export writes. The role is checked here, so a
+     * telecaller's address can never land in a client's MR column.
+     */
+    public function findActiveOfRoleByEmail(UserRole $role, string $email): ?User;
+
+    /**
      * Headcount of active users in a role. An empty region list counts every
      * region — "3 of 8 reps checked in" needs the 8.
      */

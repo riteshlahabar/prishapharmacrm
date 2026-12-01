@@ -6,6 +6,7 @@ use App\Modules\Calls\Models\CallLog;
 use App\Modules\Users\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Call logging and reporting.
@@ -36,6 +37,18 @@ interface CallLogServiceInterface
 
     /** The panel list, clamped: an admin sees all, anyone else their own. */
     public function paginateForUser(User $user, array $filters = [], int $perPage = 20): LengthAwarePaginator;
+
+    /**
+     * The same rows as `paginateForUser`, lazily and unpaged: what the call
+     * report's export writes.
+     *
+     * Clamped identically — by **caller**, not by territory — so a
+     * telecaller's download holds their own calls and nobody else's, exactly
+     * like the screen they clicked it from (docs/import-export.md).
+     *
+     * @return LazyCollection<int, CallLog>
+     */
+    public function streamForUser(User $user, array $filters = []): LazyCollection;
 
     /** One telecaller's own history, for the app. */
     public function historyFor(User $telecaller, array $filters = [], int $perPage = 20): LengthAwarePaginator;

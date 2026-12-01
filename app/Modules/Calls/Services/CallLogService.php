@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\LazyCollection;
 
 /**
  * What a telecaller did, and what they promised to do next.
@@ -158,6 +159,17 @@ class CallLogService implements CallLogServiceInterface
     public function paginateForUser(User $user, array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
         return $this->paginate($this->clampToOwn($user, $filters), $perPage);
+    }
+
+    /**
+     * The export's rows: the same clamp as `paginateForUser`, lazily and
+     * without a page size. Only the clamped form exists, as everywhere else
+     * in this service — there is no unclamped variant a controller could
+     * reach for by mistake.
+     */
+    public function streamForUser(User $user, array $filters = []): LazyCollection
+    {
+        return $this->calls->streamMatching($this->clampToOwn($user, $filters));
     }
 
     public function historyFor(User $telecaller, array $filters = [], int $perPage = 20): LengthAwarePaginator

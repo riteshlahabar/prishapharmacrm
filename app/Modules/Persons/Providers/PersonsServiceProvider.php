@@ -7,6 +7,10 @@ use App\Modules\Persons\Models\Person;
 use App\Modules\Persons\Policies\PersonPolicy;
 use App\Modules\Persons\Repositories\Contracts\PersonRepositoryInterface;
 use App\Modules\Persons\Repositories\EloquentPersonRepository;
+use App\Modules\Persons\Services\ClientSheetExporter;
+use App\Modules\Persons\Services\ClientSheetImporter;
+use App\Modules\Persons\Services\Contracts\ClientSheetExporterInterface;
+use App\Modules\Persons\Services\Contracts\ClientSheetImporterInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
 use App\Modules\Persons\Services\PersonService;
 
@@ -25,6 +29,11 @@ class PersonsServiceProvider extends ModuleServiceProvider
         return [
             PersonRepositoryInterface::class => EloquentPersonRepository::class,
             PersonServiceInterface::class => PersonService::class,
+            // Import and export are their own contracts, not more methods on
+            // PersonService: the CRUD screens must not depend on how a file
+            // is written (docs/import-export.md).
+            ClientSheetExporterInterface::class => ClientSheetExporter::class,
+            ClientSheetImporterInterface::class => ClientSheetImporter::class,
         ];
     }
 

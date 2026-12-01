@@ -26,14 +26,24 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h5>Call report</h5>
-                        <span class="f-light">
-                            {{ $summary['total'] }} call(s) ·
-                            {{ $summary['persons'] }} client(s) ·
-                            {{ $summary['converted'] }} converted ·
-                            {{ $summary['follow_ups_open'] }} call-back(s) open
-                            @unless(auth()->user()->isAdmin()) · your own calls only @endunless
-                        </span>
+                        <div class="card-toolbar">
+                            <div>
+                                <h5>Call report</h5>
+                                <span class="f-light">
+                                    {{ $summary['total'] }} call(s) ·
+                                    {{ $summary['persons'] }} client(s) ·
+                                    {{ $summary['converted'] }} converted ·
+                                    {{ $summary['follow_ups_open'] }} call-back(s) open
+                                    @unless(auth()->user()->isAdmin()) · your own calls only @endunless
+                                </span>
+                            </div>
+                            @can('calls.export')
+                            {{-- The file is the filtered rows, notes in full. --}}
+                            <div class="card-toolbar-actions">
+                                @include('partials.export-menu', ['route' => 'calls.export'])
+                            </div>
+                            @endcan
+                        </div>
                     </div>
 
                     <div class="card-body">

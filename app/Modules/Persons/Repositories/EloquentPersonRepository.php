@@ -8,6 +8,7 @@ use App\Modules\Persons\Repositories\Contracts\PersonRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Every `persons` query in the application lives here.
@@ -81,6 +82,30 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
             ->latest()
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    /**
+     * Every matching row, lazily — the export's query.
+     *
+     * `lazy()` chunks by primary key behind the scenes, so a 20,000-client
+     * export is a few thousand small queries and a constant memory
+     * footprint, rather than one result set the size of the table. Ordered by
+     * name, not by `latest()`: a file an admin is going to read or re-import
+     * wants the client book in the order they think of it.
+     */
+    public function streamMatching(array $filters = []): LazyCollection
+    {
+        return $this->applyFilters($this->query(), $filters)
+            ->with(['clientType', 'assignedMr', 'assignedTelecaller'])
+            ->orderBy('name')
+            ->lazy();
+    }
+
+    /** One client by mobile — the import's "is this row already a client?". */
+    public function findByMobile(string $mobile): ?Person
+    {
+        /** @var Person|null */
+        return $this->query()->where('mobile', trim($mobile))->first();
     }
 
     /** How many rows match, without pulling a page of them. */

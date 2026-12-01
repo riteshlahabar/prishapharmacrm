@@ -11,8 +11,8 @@ Paths: `app/Modules/Calls/` · Tables: `call_logs`, `call_log_products`
 | region-scoped person queue | `Persons` API + `lastCallsFor` | ✅ |
 | follow-up list | `Http/Controllers/Api/CallLogController.php` | ✅ |
 | admin call report + detail | `Http/Controllers/Web/CallLogController.php` | ✅ |
-
 | product lines (optional) | `Models/CallLogProduct.php` | ✅ |
+| export, 3 formats | `import-export.md` | ✅ |
 
 ## Notes
 A call may carry product lines as a visit does, priced through the
@@ -20,22 +20,22 @@ A call may carry product lines as a visit does, priced through the
 `products` leaves them alone; `[]` clears them.
 
 Status: interested, not_interested, callback, not_reachable, converted.
-`called_at` is server-set like the attendance stamps, so work cannot be
-back-dated. Calling one person twice a day is normal — no uniqueness.
+`called_at` is server-set, so work cannot be back-dated. Calling one person
+twice a day is normal — no uniqueness.
 
 **Only `callback` carries a `follow_up_at`**, and it must be in the future;
-a date on any other status is rejected, so nothing sits in the queue with
-nothing to close it. A newer call on that person closes any call-back still
-open, and `follow-up-done` closes one without logging a call.
+a date on any other status is rejected. A newer call on that person closes
+any call-back still open, and `follow-up-done` closes one without a call.
 
-`person_id` is validated against the **caller's own regions**, not merely
-`exists`: the app only shows a scoped queue, so anything else is a tampered
-payload. No regions assigned means no one is callable.
+`person_id` is validated against the caller's own queue, not merely
+`exists`: anything else is a tampered payload.
 
 Scope is the **caller, not the territory** — unlike visits. A telecaller's
 notes are their own working record, so `paginateForUser`, `summaryForUser`
 and `findForUser` clamp to `telecaller_id`; a colleague's call reads 404.
 
+Export is clamped the same way and carries notes **whole**, which the
+40-character cell cannot; no import — `import-export.md`.
+
 ## Next
-Done. `CallLogPolicy::update` stays owner-only — an admin reads but does
-not rewrite.
+Done. `CallLogPolicy::update` stays owner-only — an admin reads, not writes.

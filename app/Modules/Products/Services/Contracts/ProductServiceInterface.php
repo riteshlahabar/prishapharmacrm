@@ -6,6 +6,7 @@ use App\Modules\Products\Exceptions\ProductInUse;
 use App\Modules\Products\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * The product master. Visits and Calls depend on this contract — never on
@@ -15,6 +16,19 @@ use Illuminate\Support\Collection;
 interface ProductServiceInterface
 {
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator;
+
+    /**
+     * The same rows as `paginate`, lazily and with no page size: what the
+     * export writes.
+     *
+     * The catalogue is the same for everyone who may see it — there is no
+     * per-viewer clamp on products, unlike clients and calls — so the only
+     * thing the export has to honour is the filters on screen
+     * (docs/import-export.md).
+     *
+     * @return LazyCollection<int, Product>
+     */
+    public function stream(array $filters = []): LazyCollection;
 
     public function find(int|string $id): Product;
 

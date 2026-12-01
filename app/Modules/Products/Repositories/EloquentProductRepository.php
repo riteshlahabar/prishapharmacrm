@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Every `products` query in the application lives here.
@@ -35,6 +36,25 @@ class EloquentProductRepository extends EloquentRepository implements ProductRep
         }
 
         return $query;
+    }
+
+    /**
+     * Every matching row, lazily — the export's query.
+     *
+     * `lazy()` chunks by primary key, so the catalogue never lands in memory
+     * whole. Ordered by name rather than `latest()`: a file an admin is going
+     * to read or re-import wants the catalogue the way they think of it.
+     */
+    public function streamMatching(array $filters = []): LazyCollection
+    {
+        return $this->applyFilters($this->query(), $filters)->orderBy('name')->lazy();
+    }
+
+    /** One product by name — the import's "is this already a product?". */
+    public function findByName(string $name): ?Product
+    {
+        /** @var Product|null */
+        return $this->query()->where('name', trim($name))->first();
     }
 
     public function activeOptions(): Collection

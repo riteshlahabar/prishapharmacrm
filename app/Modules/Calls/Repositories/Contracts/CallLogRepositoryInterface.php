@@ -6,6 +6,7 @@ use App\Core\Contracts\RepositoryInterface;
 use App\Modules\Calls\Models\CallLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Persistence for call logs.
@@ -13,6 +14,15 @@ use Illuminate\Support\Collection;
 interface CallLogRepositoryInterface extends RepositoryInterface
 {
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator;
+
+    /**
+     * Every matching call, lazily, relations eager-loaded — the export's
+     * query. The same filters and the same order as the report on screen,
+     * with no page size (`App\Core\Support\Sheet`).
+     *
+     * @return LazyCollection<int, CallLog>
+     */
+    public function streamMatching(array $filters = []): LazyCollection;
 
     /** Totals for the report header, plus a breakdown by status. */
     public function summary(array $filters): array;

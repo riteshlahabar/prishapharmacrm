@@ -45,6 +45,14 @@
                                     <i data-feather="tag"></i> Client Types
                                 </a>
                                 @endcan
+                                @can('persons.import')
+                                <a class="btn btn-light" href="{{ route('clients.import.form') }}">
+                                    <i data-feather="upload"></i> Import
+                                </a>
+                                @endcan
+                                @can('persons.export')
+                                @include('partials.export-menu', ['route' => 'clients.export'])
+                                @endcan
                                 @can('persons.create')
                                 <a class="btn btn-primary" href="{{ route('clients.create') }}">
                                     <i data-feather="plus"></i> Add Client

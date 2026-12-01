@@ -34,13 +34,21 @@
                                     apps choose from
                                 </span>
                             </div>
-                            @can('products.create')
                             <div class="card-toolbar-actions">
+                                @can('products.import')
+                                <a class="btn btn-light" href="{{ route('products.import.form') }}">
+                                    <i data-feather="upload"></i> Import
+                                </a>
+                                @endcan
+                                @can('products.export')
+                                @include('partials.export-menu', ['route' => 'products.export'])
+                                @endcan
+                                @can('products.create')
                                 <a class="btn btn-primary" href="{{ route('products.create') }}">
                                     <i data-feather="plus"></i> Add Product
                                 </a>
+                                @endcan
                             </div>
-                            @endcan
                         </div>
                     </div>
 

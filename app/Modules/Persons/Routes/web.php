@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Persons\Http\Controllers\Web\ClientSheetController;
 use App\Modules\Persons\Http\Controllers\Web\PersonController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,27 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('auth')->group(function () {
+    /*
+     * Before the resource: `clients/{person}` would otherwise swallow
+     * `clients/export` and `clients/import` as ids.
+     *
+     * Export and import are separate permissions from view and create. A
+     * file leaves the panel and its audit trail behind, and an import writes
+     * hundreds of rows at once — neither is implied by being able to read the
+     * list or add one client (docs/import-export.md).
+     */
+    Route::get('clients/export', [ClientSheetController::class, 'export'])
+        ->middleware('permission:persons.export')->name('clients.export');
+
+    Route::get('clients/import', [ClientSheetController::class, 'form'])
+        ->middleware('permission:persons.import')->name('clients.import.form');
+
+    Route::get('clients/import/template', [ClientSheetController::class, 'template'])
+        ->middleware('permission:persons.import')->name('clients.import.template');
+
+    Route::post('clients/import', [ClientSheetController::class, 'import'])
+        ->middleware('permission:persons.import')->name('clients.import');
+
     Route::resource('clients', PersonController::class)
         ->parameters(['clients' => 'person'])
         ->middlewareFor(['index', 'show'], 'permission:persons.view')

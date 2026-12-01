@@ -14,6 +14,7 @@ use App\Modules\Users\Services\Contracts\UserServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\LazyCollection;
 
 class PersonService implements PersonServiceInterface
 {
@@ -50,6 +51,24 @@ class PersonService implements PersonServiceInterface
         // }
 
         return $this->paginate($filters, $perPage);
+    }
+
+    /**
+     * The export's rows: the same clamp as `paginateForUser`, lazily and
+     * without a page size.
+     *
+     * It goes through the same filter vocabulary as the list on purpose — the
+     * export button posts the filters the admin is looking at, so the file
+     * and the screen are the same rows.
+     */
+    public function streamForUser(User $user, array $filters = []): LazyCollection
+    {
+        // Region clamp retired — see paginateForUser.
+        // if (! $user->isAdmin()) {
+        //     $filters['region_scope'] = $this->assignment->idsFor($user);
+        // }
+
+        return $this->persons->streamMatching($filters);
     }
 
     /**

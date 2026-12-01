@@ -23,14 +23,19 @@ final class PermissionCatalog
         return [
             'dashboard' => ['label' => 'Dashboard', 'abilities' => ['view']],
             'regions' => ['label' => 'Regions', 'abilities' => ['view', 'create', 'update', 'delete']],
-            'persons' => ['label' => 'Clients', 'abilities' => ['view', 'create', 'update', 'delete']],
+            // `import` and `export` are separate from create and view: a file
+            // leaves the panel and its audit trail behind, and an import
+            // writes hundreds of rows in one go (docs/import-export.md).
+            'persons' => ['label' => 'Clients', 'abilities' => ['view', 'create', 'update', 'delete', 'import', 'export']],
             'client_types' => ['label' => 'Client Types', 'abilities' => ['view', 'create', 'update', 'delete']],
-            'products' => ['label' => 'Products', 'abilities' => ['view', 'create', 'update', 'delete']],
+            'products' => ['label' => 'Products', 'abilities' => ['view', 'create', 'update', 'delete', 'import', 'export']],
             'mrs' => ['label' => 'Medical Reps', 'abilities' => ['view', 'create', 'update', 'delete']],
             'telecallers' => ['label' => 'Telecallers', 'abilities' => ['view', 'create', 'update', 'delete']],
             'attendance' => ['label' => 'Attendance', 'abilities' => ['view']],
             'visits' => ['label' => 'Visits', 'abilities' => ['view', 'create', 'update', 'delete']],
-            'calls' => ['label' => 'Calls', 'abilities' => ['view', 'create', 'update', 'delete']],
+            // No `import`: calls are logged by the telecaller app, and a call
+            // nobody made is not a row an admin may paste in.
+            'calls' => ['label' => 'Calls', 'abilities' => ['view', 'create', 'update', 'delete', 'export']],
             'messages' => ['label' => 'Messages', 'abilities' => ['view', 'create', 'delete']],
             'reports' => ['label' => 'Reports', 'abilities' => ['view', 'export']],
             'access' => ['label' => 'Access control', 'abilities' => ['manage']],
@@ -85,8 +90,10 @@ final class PermissionCatalog
                 'calls.view', 'calls.create', 'calls.update',
                 'messages.view', 'messages.create',
                 // Their own figures, clamped to the regions they cover.
-                // `reports.export` is not a default: downloading the whole
-                // contact book is a decision an admin makes per person.
+                // `reports.view` only: no `*.export` and no `*.import` are
+                // defaults, because a file leaves the panel and an import
+                // rewrites a master — both are decisions an admin makes per
+                // person on the Access screen.
                 'reports.view',
             ],
             UserRole::Mr => [],

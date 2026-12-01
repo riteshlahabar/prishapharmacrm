@@ -9,6 +9,7 @@ Paths: `app/Modules/Products/` · Tables: `products`
 | in-use guard on delete | `Services/ProductService.php` | ✅ |
 | line pricing for siblings | `ProductService::priceLines()` | ✅ |
 | `GET /api/v1/products` | `Http/Controllers/Api/ProductController` | ✅ |
+| import + export, 3 formats | `import-export.md` | ✅ |
 
 ## Notes
 Three required fields: name (unique), **box_qty** — boxes on hand — and
@@ -31,9 +32,10 @@ A product on any line cannot be deleted (`ProductInUse`, and
 both apps and every past record keeps it.
 
 The `products` name is reused — the generic CRM this project started from had
-one, dropped in Phase 2. The create migration drops any leftover first, so a
-database that rolled that migration back is not left with the old columns.
+one, dropped in Phase 2. The create migration drops any leftover first.
+
+Export, edit Cost, import: the catalogue upserts on **name**, which makes
+that the bulk re-pricing route (`import-export.md`).
 
 ## Next
-Done. A per-product report (boxes by rep over a period) is the obvious
-extension; nobody has asked for one.
+Done. A per-product report (boxes by rep) is the obvious extension.

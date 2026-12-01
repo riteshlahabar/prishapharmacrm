@@ -1,6 +1,6 @@
 # Prisha Pharma — Master Index
 
-**need → doc → code path.** Read this first; open only the doc it names.
+**need → doc → code path.** Open only the doc it names.
 
 ## Projects
 | Code | Project | Repo | Stack |
@@ -12,14 +12,14 @@
 ## CRM modules — `app/Modules/<Name>/`
 | Module | Status | Doc | Owns |
 |---|---|---|---|
-| Access · Auth | ✅ | `modules/{access,auth}.md` | roles, rights, login |
+| Access · Auth | ✅ | `modules/{access,auth}.md` | roles, rights |
 | Users | ✅ | `modules/users.md` | admin creates MR + TC |
 | Regions | 🚫 retired | `modules/regions.md` | commented out, code intact |
 | Persons | ✅ | `modules/persons.md` | clients (doctor, hospital) |
 | ClientTypes | ✅ | `modules/client-types.md` | editable type master |
-| Products | ✅ | `modules/products.md` | products, visit/call lines |
+| Products | ✅ | `modules/products.md` | products, line items |
 | Attendance | ✅ | `modules/attendance.md` | MR check-in/out |
-| Visits | ✅ | `modules/visits.md` | visit entry, times, geo, photo |
+| Visits | ✅ | `modules/visits.md` | entry, times, geo, photo |
 | Calls | ✅ | `modules/calls.md` | call status + notes |
 | Messages | ✅ | `modules/messages.md` | telecaller → MR |
 | Dashboard · Reports | ✅ | `modules/{dashboard,reports}.md` | tiles, CSV |
@@ -33,6 +33,7 @@
 | SOLID, module rules | `conventions.md` |
 | Visit photo · map | `visit-photos.md` |
 | Client address lines | `client-address.md` |
+| Import · export | `import-export.md` |
 | Cuba markup, layout | `ui-cuba.md` |
 | Logos · CSS · actions | `ui-{assets,brand,actions}.md` |
 | Patches to Cuba | `ui-theme-patches.md` |

@@ -34,24 +34,12 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   see `docs/history/2026-11.md` for the index and one file per phase. Admin
   login is `ADMIN_*`; `users:set-admin` resets it. The API contract itself is
   `docs/api/v1-common.md`.
-`2026-11-22` Phases 7, 9 and 10 (dashboards, MR app, telecaller app) are
-  rotated out — see `docs/history/2026-11-phase{7,9,10}.md`.
-`2026-11-22` Phases 8 and 11 (hardening: 284 tests, module factories,
-  `DemoSeeder`, three scope fixes; reports: six viewer-clamped reports and
-  streamed CSV in a module owning no table) are rotated out — see
-  `docs/history/2026-11-phase{8,11}.md`.
-`2026-11-22` Fix: `RoleSeeder` tops up an existing non-admin role with the
-  defaults it lacks — see `history/2026-11-fixes.md`.
-`2026-11-23` Phase 12: branding — Prisha logo and favicon, Cuba repainted
-  teal, `css/prisha.css` as our layer, "client" in the panel, the editable
-  ClientTypes master, and a splash + launcher icon + light theme in both
-  apps. Rotated out: `history/2026-11-phase12.md`.
-`2026-11-24` Phases 13 and 14 (clients from an app; products) and two UI
-  fixes are rotated out — `history/2026-11-phase{13,14}.md`,
-  `history/2026-11-fixes.md`.
-`2026-11-24` Phase 15 (visit photo on a private disk + a keyless
-  OpenStreetMap frame in the visit view) is rotated out —
-  `history/2026-11-phase15.md`; the contract is `docs/visit-photos.md`.
+`2026-11-22`…`11-24` Phases 7–15 are all rotated out, one file each under
+  `history/2026-11-phase*.md`: dashboards and both apps (`{7,9,10}`),
+  hardening + reports (`{8,11}`), branding and the editable ClientTypes
+  master (`12`), clients from an app + products (`{13,14}`), the visit
+  photo and its keyless map (`15`, contract `docs/visit-photos.md`). The
+  `RoleSeeder` top-up and two UI fixes: `history/2026-11-fixes.md`.
 `2026-11-25` Edit Client from an app: `PATCH /api/v1/persons/{id}`, clamped
   on **ownership** (`updateForApp` — anyone else's client is a 404). My
   Clients in the MR app grew an edit button and a map button that hands the
@@ -64,6 +52,16 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   by the panel and both app requests; `Person::fullAddress()` joins them and
   the API adds `full_address` beside the six keys. The list gained a pincode
   filter and searches area/state/pincode. Contract: `docs/client-address.md`.
+
+`2026-12-01` **Import / export** in three formats (.csv, .xlsx, .xls — adds
+  `phpoffice/phpspreadsheet`): clients and products both ways, the call
+  report out only. Mechanics in `app/Core/Support/Sheet/` (`SheetWriter`,
+  `SheetReader` over a `RowSource` per format, `RowImporter`,
+  `ImportReport`); per module a `*SheetColumns` list drives export, import
+  **and** template. Exports post the list's filters through the same
+  `*ForUser` clamp; imports upsert on mobile / name and report per row with
+  line numbers. Five new permissions — **re-run the Access seeders**.
+  Contract: `docs/import-export.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has
