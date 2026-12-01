@@ -2,6 +2,7 @@
 
 namespace App\Modules\Persons\Http\Requests;
 
+use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class StorePersonRequest extends FormRequest
 {
+    use BuildsAddress;
+
     public function authorize(): bool
     {
         return true;
@@ -49,8 +52,7 @@ class StorePersonRequest extends FormRequest
                 Rule::unique('persons', 'mobile')->ignore($this->route('person')),
             ],
             'email' => ['nullable', 'string', 'email', 'max:255'],
-            'address' => ['nullable', 'string', 'max:1000'],
-            'city' => ['nullable', 'string', 'max:120'],
+            ...$this->addressRules(),
             'specialization' => ['nullable', 'string', 'max:150'],
             // 'region_id' => ['nullable', 'integer', 'exists:regions,id'], // region retired
             'assigned_mr_id' => [
@@ -68,6 +70,7 @@ class StorePersonRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...$this->addressMessages(),
             'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
             'type.exists' => 'The selected client type no longer exists.',
             'assigned_mr_id.exists' => 'The selected medical rep is not a medical rep.',
@@ -83,8 +86,7 @@ class StorePersonRequest extends FormRequest
             'type' => $this->string('type')->value(),
             'mobile' => $this->string('mobile')->trim()->value(),
             'email' => $this->filled('email') ? $this->string('email')->trim()->lower()->value() : null,
-            'address' => $this->filled('address') ? $this->string('address')->trim()->value() : null,
-            'city' => $this->filled('city') ? $this->string('city')->trim()->value() : null,
+            ...$this->addressPayload(),
             'specialization' => $this->filled('specialization') ? $this->string('specialization')->trim()->value() : null,
             // 'region_id' => $this->input('region_id') ?: null, // region retired
             'assigned_mr_id' => $this->input('assigned_mr_id') ?: null,

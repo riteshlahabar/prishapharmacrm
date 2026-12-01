@@ -25,7 +25,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * State and relationships only; querying lives in the repository.
  */
 #[Fillable([
-    'name', 'type', 'email', 'mobile', 'address', 'city', 'specialization',
+    'name', 'type', 'email', 'mobile',
+    // The standard address, in postal order.
+    'address', 'area', 'landmark', 'city', 'state', 'pincode',
+    'specialization',
     'region_id', 'assigned_mr_id', 'assigned_telecaller_id', 'is_active',
 ])]
 #[UseFactory(PersonFactory::class)]
@@ -75,6 +78,24 @@ class Person extends Model
     public function typeBadgeClass(): string
     {
         return $this->clientType?->badgeClass() ?? 'badge-light-secondary';
+    }
+
+    /**
+     * The six address columns as one line, in postal order, blanks skipped.
+     *
+     * One place builds it, so the panel, the API and whatever hands an
+     * address to a map app can never disagree about the order or the
+     * separator. Null when the client has no address at all, which is
+     * allowed — a client added from a phone may be a name and a mobile only.
+     */
+    public function fullAddress(): ?string
+    {
+        $parts = array_filter(
+            [$this->address, $this->area, $this->landmark, $this->city, $this->state, $this->pincode],
+            fn ($part) => trim((string) $part) !== '',
+        );
+
+        return $parts === [] ? null : implode(', ', array_map(fn ($part) => trim((string) $part), $parts));
     }
 
     /** Only some types carry one — a doctor does, a medical store does not. */

@@ -49,21 +49,21 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
 `2026-11-24` Phases 13 and 14 (clients from an app; products) and two UI
   fixes are rotated out — `history/2026-11-phase{13,14}.md`,
   `history/2026-11-fixes.md`.
-`2026-11-24` Phase 15: visit photo + a map in the view. One optional
-  shopfront photo per visit, taken in the MR app and sent in the **same
-  multipart POST** as the visit; it lands on a **private** disk and is
-  served only by `GET /visits/{id}/photo`, which resolves through
-  `findForUser` so the file inherits the visit's territory scope. The apps
-  get `has_photo`, never a URL. The visit view also embeds a keyless
-  **OpenStreetMap** frame (`Visit::mapEmbedUrl`) beside the photo — no API
-  key, no billing. Contract and the cPanel upload-limit note:
-  `docs/visit-photos.md`.
+`2026-11-24` Phase 15 (visit photo on a private disk + a keyless
+  OpenStreetMap frame in the visit view) is rotated out —
+  `history/2026-11-phase15.md`; the contract is `docs/visit-photos.md`.
 `2026-11-25` Edit Client from an app: `PATCH /api/v1/persons/{id}`, clamped
   on **ownership** (`updateForApp` — anyone else's client is a 404). My
   Clients in the MR app grew an edit button and a map button that hands the
   address to the phone (`url_launcher`). `api/v1-clients{,-lists}.md`.
 `2026-12-01` Region **retired** — commented out, not deleted; every telecaller
   now sees every client. Rotated out: `history/2026-12-region-retired.md`.
+`2026-12-01` Add Client takes a **standard address**: `address`, `area`,
+  `landmark`, `city`, `state`, `pincode` (`digits:6`, text, indexed), every
+  line nullable. One definition in `Requests/Concerns/BuildsAddress`, used
+  by the panel and both app requests; `Person::fullAddress()` joins them and
+  the API adds `full_address` beside the six keys. The list gained a pincode
+  filter and searches area/state/pincode. Contract: `docs/client-address.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

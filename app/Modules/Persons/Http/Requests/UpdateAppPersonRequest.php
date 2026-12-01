@@ -2,6 +2,7 @@
 
 namespace App\Modules\Persons\Http\Requests;
 
+use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,8 @@ use Illuminate\Validation\Rule;
  */
 class UpdateAppPersonRequest extends FormRequest
 {
+    use BuildsAddress;
+
     public function authorize(): bool
     {
         // The route's ability middleware settled which app this is;
@@ -62,8 +65,9 @@ class UpdateAppPersonRequest extends FormRequest
                 Rule::unique('persons', 'mobile')->ignore($person),
             ],
             'email' => ['sometimes', 'nullable', 'string', 'email', 'max:255'],
-            'address' => ['sometimes', 'nullable', 'string', 'max:1000'],
-            'city' => ['sometimes', 'nullable', 'string', 'max:120'],
+            // `sometimes` on every address line: an app may correct the
+            // pincode alone and leave the rest of the address where it is.
+            ...$this->addressRules(partial: true),
             'specialization' => ['sometimes', 'nullable', 'string', 'max:150'],
 
             'assigned_mr_id' => $isMr
@@ -91,6 +95,7 @@ class UpdateAppPersonRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...$this->addressMessages(),
             'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
             'mobile.unique' => 'A client with this mobile number already exists.',
             'type.exists' => 'Choose a client type from the list.',
@@ -114,7 +119,9 @@ class UpdateAppPersonRequest extends FormRequest
     {
         $data = [];
 
-        foreach (['name', 'type', 'mobile', 'email', 'address', 'city', 'specialization'] as $key) {
+        $fields = ['name', 'type', 'mobile', 'email', ...self::ADDRESS_FIELDS, 'specialization'];
+
+        foreach ($fields as $key) {
             if (! $this->has($key)) {
                 continue;
             }

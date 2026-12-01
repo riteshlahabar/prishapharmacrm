@@ -41,8 +41,17 @@ class PersonResource extends JsonResource
             'type_label' => $p->typeLabel(),
             'mobile' => $p->mobile,
             'email' => $p->email,
+            // The standard address, line by line, plus the joined form the
+            // apps hand to a map. `address` stays the *first* line, which is
+            // what both apps already read, so a build that predates the other
+            // five keys still shows an address.
             'address' => $p->address,
+            'area' => $p->area,
+            'landmark' => $p->landmark,
             'city' => $p->city,
+            'state' => $p->state,
+            'pincode' => $p->pincode,
+            'full_address' => $p->fullAddress(),
             'specialization' => $p->specialization,
             'is_active' => $p->is_active,
             // Region, retired. Both apps read it null-safely

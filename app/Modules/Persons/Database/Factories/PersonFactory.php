@@ -31,7 +31,13 @@ class PersonFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'mobile' => fake()->unique()->numerify('8#########'),
             'address' => fake()->streetAddress(),
+            'area' => fake()->streetName(),
+            'landmark' => 'Opposite '.fake()->company(),
             'city' => fake()->city(),
+            'state' => fake()->randomElement(['Maharashtra', 'Gujarat', 'Karnataka', 'Madhya Pradesh']),
+            // Six digits, as the requests validate — never faker's postcode(),
+            // which is a US ZIP and would pass no rule we have.
+            'pincode' => (string) fake()->numberBetween(110001, 899999),
             'specialization' => fake()->randomElement(['Cardiology', 'Pediatrics', 'Orthopaedics']),
             'region_id' => null,
             'assigned_mr_id' => null,

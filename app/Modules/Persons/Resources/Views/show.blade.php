@@ -53,8 +53,17 @@
                                     @if($person->hasSpecialization())
                                     <tr><th>Specialization</th><td>{{ $person->specialization ?? '—' }}</td></tr>
                                     @endif
-                                    <tr><th>City</th><td>{{ $person->city ?? '—' }}</td></tr>
+                                    {{-- The standard address, line by line, so
+                                         what a rep sees here is what the form
+                                         holds. `fullAddress()` is the same six
+                                         joined, which is what the apps hand to
+                                         a map app. --}}
                                     <tr><th>Address</th><td>{{ $person->address ?? '—' }}</td></tr>
+                                    <tr><th>Area</th><td>{{ $person->area ?? '—' }}</td></tr>
+                                    <tr><th>Landmark</th><td>{{ $person->landmark ?? '—' }}</td></tr>
+                                    <tr><th>City</th><td>{{ $person->city ?? '—' }}</td></tr>
+                                    <tr><th>State</th><td>{{ $person->state ?? '—' }}</td></tr>
+                                    <tr><th>Pincode</th><td>{{ $person->pincode ?? '—' }}</td></tr>
                                     {{-- Region row, retired with region
                                     <tr>
                                         <th>Region</th>
@@ -77,6 +86,12 @@
                         {{-- Both lists filter by client, so the history lives
                              on those screens rather than being rebuilt here. --}}
                         <div class="d-flex flex-wrap gap-2">
+                            @if($person->fullAddress())
+                            <a class="btn btn-light" target="_blank" rel="noopener"
+                               href="https://www.openstreetmap.org/search?query={{ urlencode($person->fullAddress()) }}">
+                                <i data-feather="map-pin"></i> Show on map
+                            </a>
+                            @endif
                             @can('visits.view')
                             <a class="btn btn-light" href="{{ route('visits.index', ['person_id' => $person->id]) }}">
                                 <i data-feather="briefcase"></i> Visits to this client

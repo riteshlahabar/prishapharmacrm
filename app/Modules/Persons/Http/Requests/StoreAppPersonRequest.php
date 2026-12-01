@@ -2,6 +2,7 @@
 
 namespace App\Modules\Persons\Http\Requests;
 
+use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,8 @@ use Illuminate\Validation\Rule;
  */
 class StoreAppPersonRequest extends FormRequest
 {
+    use BuildsAddress;
+
     public function authorize(): bool
     {
         // The route's ability middleware has already settled which app this
@@ -59,8 +62,10 @@ class StoreAppPersonRequest extends FormRequest
                 Rule::unique('persons', 'mobile'),
             ],
             'email' => ['nullable', 'string', 'email', 'max:255'],
-            'address' => ['nullable', 'string', 'max:1000'],
-            'city' => ['nullable', 'string', 'max:120'],
+            // The standard address — the same six lines the panel writes, all
+            // optional, so an older build of either app that only sends
+            // `address` and `city` keeps working.
+            ...$this->addressRules(),
             'specialization' => ['nullable', 'string', 'max:150'],
 
             // The counterpart: optional for the app that may name one, and
@@ -92,6 +97,7 @@ class StoreAppPersonRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...$this->addressMessages(),
             'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
             'mobile.unique' => 'A client with this mobile number already exists.',
             'type.exists' => 'Choose a client type from the list.',
@@ -117,8 +123,7 @@ class StoreAppPersonRequest extends FormRequest
             'type' => $this->string('type')->value(),
             'mobile' => $this->string('mobile')->trim()->value(),
             'email' => $this->filled('email') ? $this->string('email')->trim()->lower()->value() : null,
-            'address' => $this->filled('address') ? $this->string('address')->trim()->value() : null,
-            'city' => $this->filled('city') ? $this->string('city')->trim()->value() : null,
+            ...$this->addressPayload(),
             'specialization' => $this->filled('specialization')
                 ? $this->string('specialization')->trim()->value()
                 : null,

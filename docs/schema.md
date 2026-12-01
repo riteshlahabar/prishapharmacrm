@@ -3,14 +3,15 @@
 ## Live tables
 `users` (name, email, password, mobile uniq, role `admin|mr|telecaller`,
   region_id→regions nullOnDelete — an MR's territory, is_active)
-`personal_access_tokens` (Sanctum); spatie + framework tables stock
-`regions`, `telecaller_region` — **unused**, region retired
+`personal_access_tokens` (Sanctum); spatie + framework stock
+`regions`, `telecaller_region` — **unused**, retired
 `client_types` (slug uniq, label, colour, has_specialization, is_active,
-  sort_order) — what `persons.type` may hold, seeded by its migration
+  sort_order) — what `persons.type` may hold; **ships empty**
 `persons` (name, type → a `client_types.slug`, no FK — the API publishes
-  it; mobile uniq, email, address, city, specialization, region_id,
-  assigned_mr_id, assigned_telecaller_id, is_active) — was `customers`,
-  "clients" in the panel
+  it; mobile uniq, email, the six **address** lines all nullable, pincode
+  idx — `client-address.md` — specialization, region_id, assigned_mr_id,
+  assigned_telecaller_id, is_active) — was `customers`, "clients" in
+  the panel
 `products` (name uniq, box_qty — stock, admin-set — cost, is_active)
 `visit_products` / `call_log_products` (parent **cascade**, product_id
   **restrict**, box_qty, unit_cost — a snapshot) — unique parent+product
@@ -18,14 +19,14 @@
   unique `(mr_id, date)`
 `visits` (mr_id→users cascade, person_id→persons **restrict**, visit_date,
   purpose, in_time, out_time, lat, lng, location_fetched_at, notes,
-  **photo_path + photo_taken_at** — `visit-photos.md`) — indexed per rep,
+  **photo_path + photo_taken_at** — `visit-photos.md`) — idx per rep,
   per person, by date
 `call_logs` (telecaller_id→users cascade, person_id→persons **restrict**,
   called_at, status, notes, follow_up_at, **follow_up_done_at**) — indexed
   per caller, per person, `(telecaller_id, follow_up_at)`
 `messages` (from_user_id→users cascade, to_user_id→users cascade,
   person_id?→persons **null**, call_log_id?→call_logs **null**, subject,
-  body, read_at — the read state, no `is_read`) — indexed per box and on
+  body, read_at — the read state, no `is_read`) — idx per box and
   `(to_user_id, read_at)`
 
 ## Rules

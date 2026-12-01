@@ -22,21 +22,22 @@
 | Visits | ✅ | `modules/visits.md` | visit entry, times, geo, photo |
 | Calls | ✅ | `modules/calls.md` | call status + notes |
 | Messages | ✅ | `modules/messages.md` | telecaller → MR |
-| Dashboard · Reports | ✅ | `modules/{dashboard,reports}.md` | tiles, reports, CSV |
+| Dashboard · Reports | ✅ | `modules/{dashboard,reports}.md` | tiles, CSV |
 
 ## Where do I find…?
 | Need | Go to |
 |---|---|
 | Phases, next | `roadmap.md` |
-| Tests, factories, demo | `testing.md` |
-| Table columns, relations | `schema.md` |
+| Tests, factories | `testing.md` |
+| Columns, relations | `schema.md` |
 | SOLID, module rules | `conventions.md` |
 | Visit photo · map | `visit-photos.md` |
+| Client address lines | `client-address.md` |
 | Cuba markup, layout | `ui-cuba.md` |
-| Logos · brand CSS · actions | `ui-{assets,brand,actions}.md` |
+| Logos · CSS · actions | `ui-{assets,brand,actions}.md` |
 | Patches to Cuba | `ui-theme-patches.md` |
-| Envelope, errors, paging | `api/v1-common.md` |
-| App login, endpoints | `api/v1-auth.md` · `api/v1-{mr,telecaller}.md` |
+| Envelope, errors | `api/v1-common.md` |
+| App login, endpoints | `api/v1-{auth,mr,telecaller}.md` |
 | Clients · products from an app | `api/v1-{clients,products}*.md` |
 | Permission names | `modules/access.md` |
 | Base classes | `app/Core/` |

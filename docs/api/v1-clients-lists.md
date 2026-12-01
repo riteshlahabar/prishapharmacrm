@@ -18,7 +18,9 @@ the unflagged `GET /persons` is unchanged.
 
 The row carries everything the app needs to act on it without a second
 call — there is no `GET /persons/{id}` — so the edit form opens on it and
-the address goes straight to the phone's map app.
+the address goes straight to the phone's map app. It carries the six address
+lines plus `full_address`, the joined form a map app wants — `address` is
+still only the first line (`client-address.md`).
 
 ## The pickers
 Plain arrays, no `meta`, unscoped by territory: assignment crosses them by

@@ -23,15 +23,24 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     {
         if (($search = trim((string) ($filters['search'] ?? ''))) !== '') {
             $like = "%{$search}%";
+            // The address is searched by its *named* parts — area, city,
+            // state, pincode — and not by the free-text first line or the
+            // landmark: those are prose, and matching them turns a search
+            // for "Nashik" into every client whose landmark mentions a road
+            // of that name. A pincode is the useful one: it is how a rep asks
+            // "who else is near this client".
             $query->where(function (Builder $q) use ($like) {
                 $q->where('name', 'like', $like)
                     ->orWhere('mobile', 'like', $like)
                     ->orWhere('email', 'like', $like)
-                    ->orWhere('city', 'like', $like);
+                    ->orWhere('area', 'like', $like)
+                    ->orWhere('city', 'like', $like)
+                    ->orWhere('state', 'like', $like)
+                    ->orWhere('pincode', 'like', $like);
             });
         }
 
-        foreach (['type' => 'type', // 'region_id' => 'region_id' — region retired
+        foreach (['type' => 'type', 'pincode' => 'pincode', // 'region_id' => 'region_id' — region retired
             'assigned_mr_id' => 'assigned_mr_id', 'assigned_telecaller_id' => 'assigned_telecaller_id'] as $key => $column) {
             if (! empty($filters[$key])) {
                 $query->where($column, $filters[$key]);

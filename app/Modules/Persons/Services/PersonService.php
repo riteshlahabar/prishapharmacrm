@@ -269,8 +269,13 @@ class PersonService implements PersonServiceInterface
             'type' => $slug,
             'email' => $data['email'] ?? null,
             'mobile' => $data['mobile'] ?? null,
+            // The standard address, in postal order (docs/schema.md).
             'address' => $data['address'] ?? null,
+            'area' => $data['area'] ?? null,
+            'landmark' => $data['landmark'] ?? null,
             'city' => $data['city'] ?? null,
+            'state' => $data['state'] ?? null,
+            'pincode' => $data['pincode'] ?? null,
             // Only a type flagged for it has one; keeping it on the others
             // would leave stale text behind after a type change.
             'specialization' => $carriesSpecialization ? ($data['specialization'] ?? null) : null,

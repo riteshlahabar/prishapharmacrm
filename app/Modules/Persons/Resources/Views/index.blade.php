@@ -57,10 +57,10 @@
                     <div class="card-body">
                         <form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
                             <div class="row g-2">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input class="form-control" type="search" name="search"
                                            value="{{ $filters['search'] ?? '' }}"
-                                           placeholder="Search name, mobile, email or city">
+                                           placeholder="Search name, mobile, email, area, city, state or pincode">
                                 </div>
                                 <div class="col-md-2">
                                     <select class="form-select" name="type">
@@ -95,6 +95,12 @@
                                     </select>
                                 </div>
                                 <div class="col-md-2">
+                                    {{-- "Who else is in this pincode" — the
+                                         question a rep planning a day asks. --}}
+                                    <input class="form-control" type="text" name="pincode" inputmode="numeric"
+                                           maxlength="6" value="{{ $filters['pincode'] ?? '' }}" placeholder="Pincode">
+                                </div>
+                                <div class="col-md-2">
                                     <select class="form-select" name="status">
                                         <option value="">All statuses</option>
                                         <option value="active" @selected(($filters['status'] ?? '') === 'active')>Active only</option>
@@ -124,7 +130,7 @@
                                         <th>Name</th>
                                         <th>Type</th>
                                         <th>Mobile</th>
-                                        <th>City</th>
+                                        <th>City</th>{{-- state + pincode below it --}}
                                         {{-- <th>Region</th> region retired --}}
                                         <th>Medical Rep</th>
                                         <th>Telecaller</th>
@@ -143,7 +149,12 @@
                                         </td>
                                         <td><span class="badge {{ $person->typeBadgeClass() }}">{{ $person->typeLabel() }}</span></td>
                                         <td>{{ $person->mobile ?? '—' }}</td>
-                                        <td>{{ $person->city ?? '—' }}</td>
+                                        <td>
+                                            {{ $person->city ?? '—' }}
+                                            @if($person->state || $person->pincode)
+                                                <div class="f-light">{{ trim($person->state.' '.$person->pincode) }}</div>
+                                            @endif
+                                        </td>
                                         {{-- Region cell, retired with region
                                         <td>
                                             @if($person->region)

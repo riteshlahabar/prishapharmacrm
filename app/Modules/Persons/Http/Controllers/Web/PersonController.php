@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\ClientTypes\Services\Contracts\ClientTypeServiceInterface;
 use App\Modules\Persons\Http\Requests\StorePersonRequest;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
+use App\Modules\Persons\Support\IndianStates;
 use App\Modules\Regions\Services\Contracts\RegionServiceInterface;
 use App\Modules\Users\Enums\UserRole;
 use App\Modules\Users\Repositories\Contracts\UserRepositoryInterface;
@@ -35,6 +36,7 @@ class PersonController extends Controller
         $filters = [
             'search' => $request->string('search')->trim()->value(),
             'type' => $request->string('type')->value(),
+            'pincode' => $request->string('pincode')->trim()->value(),
             // 'region_id' => $request->input('region_id'), // region retired
             'assigned_mr_id' => $request->input('assigned_mr_id'),
             'assigned_telecaller_id' => $request->input('assigned_telecaller_id'),
@@ -112,6 +114,10 @@ class PersonController extends Controller
                 ? $this->types->activeOptions()
                 : $this->types->optionsFor($currentType),
             'regionOptions' => collect(), // region retired — see the form view
+            // The `state` suggestion list. A list, not a master: the column
+            // is free text, because both apps have a plain text field
+            // (Persons\Support\IndianStates).
+            'stateOptions' => IndianStates::all(),
             'mrOptions' => $this->users->activeOfRole(UserRole::Mr),
             'telecallerOptions' => $this->users->activeOfRole(UserRole::Telecaller),
         ];

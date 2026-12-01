@@ -12,20 +12,21 @@ What both apps write to the client book; what they read is
 Whoever adds a client is one of its two assignees and may name the other.
 
 Body: `name`, `type` (an active `client_types.slug`), `mobile` (unique),
-optionally `email`, `city`, `address`, `specialization` — plus **the
-counterpart, optional**: `assigned_mr_id` from the telecaller app,
+optionally `email`, `specialization` and the six address lines —
+`address`, `area`, `landmark`, `city`, `state`, `pincode` (`digits:6`),
+`client-address.md` — plus **the counterpart, optional**:
+`assigned_mr_id` from the telecaller app,
 `assigned_telecaller_id` from the MR app. Omit it to leave that side for an
 admin; send it and it must hold that role and be active, else **422**.
 
 Three fields are `prohibited`, so sending one is a 422 naming it:
 
 - your own assignment — from the token, like `mr_id` on a visit;
-- `region_id` — derived: it follows the **assigned MR**, who is the one with
-  a territory. Null if that MR has none yet;
+- `region_id` — retired, nothing reads it;
 - `is_active` — a new client is active.
 
-`specialization` is kept only for a type flagged `has_specialization`, same
-as the panel. **201** with the full client, relations loaded.
+`specialization` is kept only for a type flagged `has_specialization`.
+**201** with the full client, relations loaded.
 
 ## PATCH /persons/{id}
 Correcting a client **you are an assignee on** — the `mine=1` clamp, so

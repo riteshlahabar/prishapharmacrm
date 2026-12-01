@@ -1,6 +1,9 @@
 {{--
     Create / edit a client.
 
+    The address is the standard postal shape — address, area, landmark, city,
+    state, pincode — and lives in `partials/address.blade.php`.
+
     The specialization field applies only to the types flagged for it in the
     client-type master, so the select carries that flag to the browser and the
     field is shown or hidden from it; PersonService clears the column
@@ -93,19 +96,10 @@
                                        placeholder="Cardiologist">
                                 <div class="form-text">Shown for the types that carry one — cleared automatically for the rest.</div>
                             </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label" for="city">City</label>
-                                <input class="form-control" id="city" type="text" name="city"
-                                       value="{{ old('city', $person->city ?? '') }}">
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label" for="address">Address</label>
-                                <textarea class="form-control" id="address" name="address" rows="2">{{ old('address', $person->address ?? '') }}</textarea>
-                            </div>
                         </div>
                     </div>
+
+                    @include('persons::partials.address')
 
                     <div class="card">
                         <div class="card-header">
