@@ -3,6 +3,7 @@
 namespace App\Modules\Visits\Http\Requests;
 
 use App\Modules\Visits\Enums\VisitPurpose;
+use App\Modules\Visits\Http\Requests\Concerns\BuildsProductLines;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -16,6 +17,8 @@ use Illuminate\Validation\Rule;
  */
 class StoreVisitRequest extends FormRequest
 {
+    use BuildsProductLines;
+
     public function authorize(): bool
     {
         return true;
@@ -41,14 +44,11 @@ class StoreVisitRequest extends FormRequest
             'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:8192'],
             'photo_taken_at' => ['nullable', 'date', 'before_or_equal:now'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            // Optional on every visit and every call: most are a
-            // conversation with nothing to record. A line that is sent is
-            // checked here; ProductService::priceLines is the second belt,
-            // for a product deleted between the app loading its list and
-            // posting the entry.
-            'products' => ['sometimes', 'array', 'max:50'],
-            'products.*.product_id' => ['required_with:products', 'integer', Rule::exists('products', 'id')],
-            'products.*.box_qty' => ['required_with:products', 'integer', 'min:1', 'max:100000'],
+            // Optional on every visit: most are a conversation with nothing
+            // to record. A line that *is* sent is checked by the trait;
+            // ProductService::priceLines is the second belt, for a product
+            // deleted between the app loading its list and posting the entry.
+            ...$this->productLineRules(),
         ];
     }
 
@@ -63,8 +63,7 @@ class StoreVisitRequest extends FormRequest
             'photo.max' => 'That photo is too large — 8 MB is the limit.',
             'latitude.required_with' => 'Both coordinates are needed, or neither.',
             'longitude.required_with' => 'Both coordinates are needed, or neither.',
-            'products.*.product_id.exists' => 'One of those products no longer exists.',
-            'products.*.box_qty.min' => 'A product line needs at least one box.',
+            ...$this->productLineMessages(),
         ];
     }
 
@@ -101,23 +100,5 @@ class StoreVisitRequest extends FormRequest
         $value = $this->input($key);
 
         return $value ? Carbon::parse($value)->setTimezone(config('app.timezone')) : null;
-    }
-
-    /**
-     * The product lines, as the apps post them. Shape only — pricing and
-     * de-duplication are the Products module's job.
-     *
-     * @return array<int, array{product_id: int, box_qty: int}>
-     */
-    private function productLines(): array
-    {
-        return collect($this->input('products', []))
-            ->filter(fn ($row) => is_array($row))
-            ->map(fn (array $row) => [
-                'product_id' => (int) ($row['product_id'] ?? 0),
-                'box_qty' => (int) ($row['box_qty'] ?? 0),
-            ])
-            ->values()
-            ->all();
     }
 }

@@ -53,7 +53,12 @@ class VisitResource extends JsonResource
             // endpoint that did not eager load them does not fire a query
             // per row.
             'products' => $this->whenLoaded('products', fn () => $v->products->map(fn ($line) => [
+                // Null on a custom line — there is no catalogue row behind
+                // it. `is_custom` says so outright rather than leaving the
+                // app to infer it from a null, and is what the app reads to
+                // put the line back on the edit form as a typed-in one.
                 'product_id' => $line->product_id,
+                'is_custom' => $line->isCustom(),
                 'name' => $line->productName(),
                 'box_qty' => $line->box_qty,
                 'unit_cost' => (string) $line->unit_cost,

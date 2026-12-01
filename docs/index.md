@@ -19,7 +19,7 @@
 | ClientTypes | ✅ | `modules/client-types.md` | editable type master |
 | Products | ✅ | `modules/products.md` | products, line items |
 | Attendance | ✅ | `modules/attendance.md` | MR check-in/out |
-| Visits | ✅ | `modules/visits.md` | entry, times, geo, photo, addr |
+| Visits | ✅ | `modules/visits.md` | entry, times, geo, photo |
 | Calls | ✅ | `modules/calls.md` | call status + notes |
 | Messages | ✅ | `modules/messages.md` | telecaller → MR |
 | Dashboard · Reports | ✅ | `modules/{dashboard,reports}.md` | tiles |
@@ -31,7 +31,7 @@
 | Tests, factories | `testing.md` |
 | Columns, relations | `schema.md` |
 | SOLID, module rules | `conventions.md` |
-| Visit photo · map · address | `visit-{photos,address}.md` |
+|Visit photo·map·addr·custom| `visit-{photos,address,custom-lines}.md` |
 | Client address lines | `client-address.md` |
 | Import · export | `import-export.md` |
 | Cuba markup, layout | `ui-cuba.md` |

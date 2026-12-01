@@ -8,10 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One product line on a visit: which product, how many boxes, and what a box
- * cost on the day (see the create migration for why that is stored).
+ * One product line on a visit: how many boxes, what a box cost on the day
+ * (see the create migration for why that is stored), and *what* — either a
+ * catalogue product or a name the rep typed for something not in it.
+ *
+ * Exactly one of `product_id` and `custom_name` is set. Which one is the only
+ * difference between the two kinds of line: the quantity, the cost and the
+ * total are read and totalled the same way for both.
  */
-#[Fillable(['visit_id', 'product_id', 'box_qty', 'unit_cost'])]
+#[Fillable(['visit_id', 'product_id', 'custom_name', 'box_qty', 'unit_cost'])]
 class VisitProduct extends Model
 {
     protected $table = 'visit_products';
@@ -40,9 +45,27 @@ class VisitProduct extends Model
         return round($this->box_qty * (float) $this->unit_cost, 2);
     }
 
-    /** The product's name as it is now, or a placeholder if it is gone. */
+    /**
+     * A one-off the rep typed in, rather than something from the catalogue.
+     * Read off `product_id` and not `custom_name`: the foreign key is what
+     * the panel, the API and the delete rules all turn on.
+     */
+    public function isCustom(): bool
+    {
+        return $this->product_id === null;
+    }
+
+    /**
+     * What to call this line: the rep's own wording for a custom one, the
+     * product's current name for a catalogue one, or a placeholder if that
+     * product is somehow gone.
+     */
     public function productName(): string
     {
+        if ($this->isCustom()) {
+            return (string) $this->custom_name;
+        }
+
         return $this->product?->name ?? 'Product #'.$this->product_id;
     }
 }

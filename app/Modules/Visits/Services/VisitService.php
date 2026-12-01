@@ -2,7 +2,6 @@
 
 namespace App\Modules\Visits\Services;
 
-use App\Modules\Products\Services\Contracts\ProductServiceInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
 use App\Modules\Users\Models\User;
 use App\Modules\Visits\Enums\VisitPurpose;
@@ -22,9 +21,10 @@ class VisitService implements VisitServiceInterface
     public function __construct(
         private readonly VisitRepositoryInterface $visits,
         private readonly RegionAssignmentServiceInterface $assignment,
-        // Through the contract: this module stores what was detailed, the
-        // Products module decides what a box costs (docs/conventions.md).
-        private readonly ProductServiceInterface $products,
+        // Posted rows → storable lines. A catalogue line is priced by the
+        // Products module through its contract; a custom one carries the
+        // amount the rep typed (docs/conventions.md).
+        private readonly VisitProductLines $lines,
         // Where the shopfront photo goes. The service knows a visit may carry
         // one; only this knows which disk and folder.
         private readonly VisitPhotoStoreInterface $photos,
@@ -144,13 +144,16 @@ class VisitService implements VisitServiceInterface
      * empty list it clears them, which is what an app sends when the rep
      * removes every row.
      *
-     * @param  array<int, array{product_id: mixed, box_qty: mixed}>  $rows
+     * Catalogue lines and the rep's own one-off lines arrive mixed in the one
+     * list; sorting them out is [VisitProductLines]'s job.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
      */
     private function syncProducts(Visit $visit, array $rows): void
     {
         $visit->products()->delete();
 
-        foreach ($this->products->priceLines($rows) as $line) {
+        foreach ($this->lines->build($rows) as $line) {
             $visit->products()->create($line);
         }
     }

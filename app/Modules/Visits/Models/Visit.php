@@ -52,10 +52,17 @@ class Visit extends Model
         return $this->belongsTo(Person::class, 'person_id');
     }
 
-    /** What was detailed on this visit. Empty on most of them. */
+    /**
+     * What was detailed on this visit. Empty on most of them.
+     *
+     * Ordered explicitly, and not left to the database: a custom line holds a
+     * null `product_id`, and an engine answering off the `(visit_id,
+     * product_id)` index hands those back first. The rep entered the lines in
+     * an order, and the panel, the API and the app should all show that one.
+     */
     public function products(): HasMany
     {
-        return $this->hasMany(VisitProduct::class, 'visit_id');
+        return $this->hasMany(VisitProduct::class, 'visit_id')->orderBy('id');
     }
 
     /**

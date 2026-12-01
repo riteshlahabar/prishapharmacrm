@@ -40,17 +40,9 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   master (`12`), clients from an app + products (`{13,14}`), the visit
   photo and its keyless map (`15`, contract `docs/visit-photos.md`). The
   `RoleSeeder` top-up and two UI fixes: `history/2026-11-fixes.md`.
-`2026-11-25` Edit Client from an app: `PATCH /api/v1/persons/{id}`, clamped
-  on **ownership** (`updateForApp` — anyone else's client is a 404). My
-  Clients in the MR app grew an edit button and a map button that hands the
-  address to the phone (`url_launcher`). `api/v1-clients{,-lists}.md`.
-`2026-12-01` Region **retired** — commented out, not deleted; every telecaller
-  now sees every client. Rotated out: `history/2026-12-region-retired.md`.
-`2026-12-01` Add Client takes a **standard address**: `address`, `area`,
-  `landmark`, `city`, `state`, `pincode` (`digits:6`, indexed), all
-  nullable. Defined once in `Requests/Concerns/BuildsAddress` for the panel
-  and both apps; `Person::fullAddress()` joins them, API adds
-  `full_address`. List filters + searches on them. `docs/client-address.md`.
+`2026-11-25`…`12-01` Rotated out: Edit Client from an app + the standard
+  client address (`history/2026-12-clients.md`), and **Region retired** —
+  commented out, not deleted (`history/2026-12-region-retired.md`).
 
 `2026-12-01` **Import / export** .csv/.xlsx/.xls (adds
   `phpoffice/phpspreadsheet`): clients + products both ways, call report out
@@ -64,6 +56,13 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   shown above the raw reading in panel + MR app. `->afterResponse()`, not
   queued (no worker); bulk `visits:backfill-addresses`. **Panel delete
   retired** — buttons and `destroy` route commented out. `visit-address.md`.
+`2026-12-01` **Custom visit product lines**: the MR app visit form can add an
+  order not in the catalogue — name + amount, qty optional.
+  `visit_products.product_id` is nullable now, with `custom_name`;
+  `Services/VisitProductLines` splits posted rows (catalogue → Products
+  contract, custom → own amount), rules once in
+  `Requests/Concerns/BuildsProductLines`. API adds `is_custom`; panel + app
+  badge it **Custom**. `visit-custom-lines.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

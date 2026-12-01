@@ -42,8 +42,11 @@ visit's scope. Null without a photo. Contract: **`../visit-photos.md`**.
 (both or neither), `notes`, `products`. Keys left out are left alone; an
 empty `products` array clears the lines. `person_id`, the coordinates and
 the photo are **not** amendable — the first rewrites history, the other two
-are the rep's evidence. Author-only
-(`VisitPolicy::amend`, no admin bypass): anyone else's visit is a **404**.
+are the rep's evidence. Author-only (`VisitPolicy::amend`, no admin bypass):
+anyone else's visit is a **404**.
+
+A `products` row is either `product_id` + `box_qty` or a rep-typed one-off —
+`name` + `amount`, `box_qty` optional. **`../visit-custom-lines.md`**.
 
 ## Lists
 Every list pages, scoped to the token's MR.

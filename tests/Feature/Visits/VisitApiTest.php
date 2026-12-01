@@ -424,6 +424,103 @@ class VisitApiTest extends TestCase
     }
 
     /**
+     * A one-off order the admin has not added to the catalogue: name and
+     * amount, with the quantity optional and defaulting to one box.
+     */
+    public function test_an_mr_files_a_custom_product_line(): void
+    {
+        $mr = $this->mr();
+        $person = Person::factory()->create();
+
+        $this->actingAsApp($mr)->postJson('/api/v1/visits', [
+            'person_id' => $person->id,
+            'purpose' => 'order_follow_up',
+            'products' => [
+                ['name' => 'Zincovit syrup 200ml', 'amount' => '85.5'],
+                ['name' => 'Sample kit', 'amount' => '40', 'box_qty' => 3],
+            ],
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(201)
+            ->assertJsonPath('data.products.0.is_custom', true)
+            ->assertJsonPath('data.products.0.product_id', null)
+            ->assertJsonPath('data.products.0.name', 'Zincovit syrup 200ml')
+            // No quantity sent, so one box — and the amount is the total.
+            ->assertJsonPath('data.products.0.box_qty', 1)
+            ->assertJsonPath('data.products.0.line_total', '85.50')
+            ->assertJsonPath('data.products.1.box_qty', 3)
+            ->assertJsonPath('data.products.1.line_total', '120.00');
+
+        $this->assertSame(2, Visit::firstOrFail()->products()->count());
+    }
+
+    /** Catalogue and custom lines travel in one list and both land. */
+    public function test_a_visit_carries_catalogue_and_custom_lines_together(): void
+    {
+        $mr = $this->mr();
+        $person = Person::factory()->create();
+        $product = Product::factory()->create(['cost' => '120.50']);
+
+        $this->actingAsApp($mr)->postJson('/api/v1/visits', [
+            'person_id' => $person->id,
+            'purpose' => 'order_follow_up',
+            'products' => [
+                ['product_id' => $product->id, 'box_qty' => 2],
+                ['name' => 'Courier charge', 'amount' => '60'],
+            ],
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(201)
+            // Catalogue lines are built first, custom ones appended.
+            ->assertJsonPath('data.products.0.is_custom', false)
+            ->assertJsonPath('data.products.0.unit_cost', '120.50')
+            ->assertJsonPath('data.products.1.is_custom', true)
+            ->assertJsonPath('data.products.1.name', 'Courier charge');
+    }
+
+    /** A row that neither points at a product nor names one is rejected. */
+    public function test_a_product_row_must_name_something_or_point_at_a_product(): void
+    {
+        $mr = $this->mr();
+        $person = Person::factory()->create();
+
+        $this->actingAsApp($mr)->postJson('/api/v1/visits', [
+            'person_id' => $person->id,
+            'purpose' => 'order_follow_up',
+            'products' => [['box_qty' => 2]],
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['products.0.product_id', 'products.0.name']);
+    }
+
+    /** A named item with no amount is a half-filled row, not a free one. */
+    public function test_a_custom_line_needs_an_amount(): void
+    {
+        $mr = $this->mr();
+        $person = Person::factory()->create();
+
+        $this->actingAsApp($mr)->postJson('/api/v1/visits', [
+            'person_id' => $person->id,
+            'purpose' => 'order_follow_up',
+            'products' => [['name' => 'Mystery item']],
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['products.0.amount']);
+    }
+
+    /** An amendment can add a custom line and keep it on the way back. */
+    public function test_an_amendment_can_add_a_custom_line(): void
+    {
+        $mr = $this->mr();
+        $visit = Visit::factory()->for($mr, 'mr')->create();
+
+        $this->actingAsApp($mr)->patchJson('/api/v1/visits/'.$visit->id, [
+            'products' => [['name' => 'Off-catalogue strip', 'amount' => '12.25', 'box_qty' => 4]],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.products.0.is_custom', true)
+            ->assertJsonPath('data.products.0.line_total', '49.00');
+    }
+
+    /**
      * Another rep's visit is reported missing, not forbidden — confirming the
      * row exists would already leak that somebody called on that person.
      */

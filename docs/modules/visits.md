@@ -11,7 +11,7 @@ Paths: `app/Modules/Visits/` · Tables: `visits`, `visit_products`
 | app endpoints | `Http/Controllers/Api/VisitController.php` |✅|
 | policy (scope, amend) | `Policies/VisitPolicy.php` |✅|
 | trend, per-rep counts | `Repositories/EloquentVisitRepository.php` |✅|
-| product lines | `Models/VisitProduct.php` |✅|
+| product lines, custom | `Services/VisitProductLines.php` |✅|
 | shopfront photo | `Services/VisitPhotoStore.php` |✅|
 | address from lat/lng | `Services/VisitAddressResolver.php` |✅|
 
@@ -21,12 +21,13 @@ app sends lat/lng; the backend adds `location_fetched_at` and keeps
 `created_at` as the receive time, so a late entry shows as one. `mr_id`
 comes from the token, never the payload.
 
-Product lines are priced through the **Products contract**, so the cost is
-snapshotted, never joined (`api/v1-products.md`). Posting replaces the set.
+Product lines are priced via the **Products contract**, so the cost is
+snapshotted, not joined. Posting replaces the set. A line may instead be a
+rep-typed one-off (name + amount) — `visit-custom-lines.md`.
 
-Scoping lives in the service: `paginateForUser`, `summaryForUser`,
-`findForUser`. Out of scope reads **404**, not 403 — a 403 would confirm it
-exists. The rule is in `VisitPolicy`, so panel and API cannot drift.
+Scoping lives in the service: , ,
+. Out of scope reads **404**, not 403 — that would confirm it
+exists. The rule is in , so panel and API cannot drift.
 
 ## Photo · map — `visit-photos.md`
 Private disk via `VisitPhotoController`, same scope; the detail page draws a
