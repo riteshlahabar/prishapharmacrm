@@ -238,6 +238,20 @@ class EditClientApiTest extends TestCase
             ->assertOk();
     }
 
+    /** Sent empty, the number clears — the same way the email clears. */
+    public function test_a_mobile_may_be_cleared_from_the_app(): void
+    {
+        $mr = $this->mr();
+        $client = Person::factory()->assignedToMr($mr)->create(['mobile' => '9876543210']);
+
+        $this->actingAsApp($mr)
+            ->patchJson("/api/v1/persons/{$client->id}", ['mobile' => null])
+            ->assertOk()
+            ->assertJsonPath('data.mobile', null);
+
+        $this->assertNull($client->refresh()->mobile);
+    }
+
     public function test_a_mobile_belonging_to_another_client_is_refused(): void
     {
         $mr = $this->mr();

@@ -4,6 +4,7 @@ namespace Tests\Feature\Persons;
 
 use App\Modules\Persons\Models\Person;
 use App\Modules\Regions\Models\Region;
+use Illuminate\Database\QueryException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
@@ -15,6 +16,14 @@ use Tests\TestCase;
  */
 class PersonPanelTest extends TestCase
 {
+    /** Doctor, Hospital and Medical Store: the master ships empty. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedClientTypes();
+    }
+
     public function test_an_admin_lists_every_person(): void
     {
         Person::factory()->count(3)->inRegion(Region::factory()->create())->create();
@@ -61,6 +70,55 @@ class PersonPanelTest extends TestCase
             ->from('/clients/create')
             ->post('/clients', ['name' => 'Someone', 'type' => 'doctor', 'mobile' => '9876543210'])
             ->assertSessionHasErrors('mobile');
+    }
+
+    /**
+     * The number is optional, and two clients without one are two clients —
+     * the unique index must not read one empty field as a duplicate of
+     * another, which is why a blank is stored as NULL rather than ''.
+     */
+    public function test_a_client_saves_without_a_mobile_number(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/clients', ['name' => 'Camp Clinic', 'type' => 'doctor', 'mobile' => ''])
+            ->assertRedirect(route('clients.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin())
+            ->post('/clients', ['name' => 'Another Camp Clinic', 'type' => 'doctor'])
+            ->assertRedirect(route('clients.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('persons', ['name' => 'Camp Clinic', 'mobile' => null]);
+        $this->assertSame(2, Person::whereNull('mobile')->count());
+    }
+
+    /** Clearing the number on an existing client is allowed, and stores NULL. */
+    public function test_an_admin_clears_a_mobile_number(): void
+    {
+        $person = Person::factory()->create(['mobile' => '9800000009']);
+
+        $this->actingAs($this->admin())->put("/clients/{$person->id}", [
+            'name' => $person->name,
+            'type' => 'doctor',
+            'mobile' => '',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNull($person->refresh()->mobile);
+    }
+
+    /**
+     * The index, not only the rule. Uniqueness used to live in the Form
+     * Requests alone, which left a console command or two racing requests free
+     * to land a duplicate — and the import picks a client *by* mobile.
+     */
+    public function test_the_database_itself_refuses_a_duplicate_mobile(): void
+    {
+        Person::factory()->create(['mobile' => '9800000011']);
+
+        $this->expectException(QueryException::class);
+
+        Person::factory()->create(['mobile' => '9800000011']);
     }
 
     public function test_the_mobile_number_is_format_checked(): void

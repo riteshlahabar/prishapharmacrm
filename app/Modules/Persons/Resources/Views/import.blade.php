@@ -28,6 +28,10 @@
                 @include('partials.import-card', [
                     'noun' => 'client',
                     'keyColumn' => 'mobile',
+                    // The mobile is optional, so a row may not carry one — and
+                    // then there is nothing to match it on (import-export.md).
+                    'keyNote' => 'The mobile is optional. A row without one cannot be matched, '
+                        .'so it is added as a new client each time the file is imported.',
                     'postRoute' => route('clients.import'),
                     'templateUrl' => fn (string $format) => route('clients.import.template', ['format' => $format]),
                     'backRoute' => route('clients.index'),

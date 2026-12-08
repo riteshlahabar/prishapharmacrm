@@ -16,10 +16,18 @@ use RuntimeException;
 /**
  * Clients from a .csv, .xlsx or .xls file.
  *
- * **Mobile is the key.** A row whose mobile is already on record updates that
- * client; anything else is a new one. Mobile is the column the database makes
- * unique, so an admin re-importing a corrected file gets corrections rather
- * than duplicates — the failure mode that makes an import worse than typing.
+ * **Mobile is the key, when the row carries one.** A row whose mobile is
+ * already on record updates that client; anything else is a new one. Mobile is
+ * the column the database makes unique, so an admin re-importing a corrected
+ * file gets corrections rather than duplicates — the failure mode that makes
+ * an import worse than typing.
+ *
+ * The number is **optional**, though, so a row may arrive without one, or the
+ * column may be left out of the file altogether. Such a row has nothing to be
+ * matched on and is therefore always *added*: importing the same mobile-less
+ * file twice gives two clients. No second key is worth guessing at — a name is
+ * not unique, and two doctors sharing one in a 500-row file is how an import
+ * would start overwriting the wrong client.
  *
  * Rules are the panel form's rules (StorePersonRequest), so a row is refused
  * for the same reason and in the same words a typed client would be. Writing
@@ -61,7 +69,9 @@ class ClientSheetImporter extends RowImporter implements ClientSheetImporterInte
             'name' => ['required', 'string', 'max:255'],
             // The master decides what a client may be, exactly as on the form.
             'type' => ['required', 'string', Rule::exists('client_types', 'slug')],
-            'mobile' => ['required', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/'],
+            // Optional, exactly as on the form. Uniqueness is not a rule here:
+            // a number already on record is the upsert's signal, not an error.
+            'mobile' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/'],
             'email' => ['nullable', 'string', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:1000'],
             'area' => ['nullable', 'string', 'max:150'],
@@ -103,7 +113,8 @@ class ClientSheetImporter extends RowImporter implements ClientSheetImporterInte
     }
 
     /**
-     * Upsert one client by mobile.
+     * Upsert one client by mobile — or add it outright when the row carries no
+     * mobile to be matched on.
      *
      * @throws RuntimeException when an assignee address is not an active
      *                          account in that role — reported against the
@@ -112,7 +123,12 @@ class ClientSheetImporter extends RowImporter implements ClientSheetImporterInte
     protected function persist(array $row): string
     {
         $payload = $this->payload($row);
-        $existing = $this->repository->findByMobile($payload['mobile']);
+
+        // No number means no key, so the row cannot claim to be a client
+        // already on record: it is a new one every time the file is imported.
+        $existing = $payload['mobile'] === null
+            ? null
+            : $this->repository->findByMobile($payload['mobile']);
 
         if ($existing === null) {
             $this->persons->create($payload);
@@ -144,7 +160,10 @@ class ClientSheetImporter extends RowImporter implements ClientSheetImporterInte
         return [
             'name' => $row['name'],
             'type' => $row['type'],
-            'mobile' => $row['mobile'],
+            // `?? null`, not a bare lookup: the column is optional now, so a
+            // file may not carry it at all and SheetReader maps only the
+            // columns it found.
+            'mobile' => $row['mobile'] ?? null,
             'email' => $row['email'] ?? null,
             'address' => $row['address'] ?? null,
             'area' => $row['area'] ?? null,

@@ -11,7 +11,7 @@ The standard Indian postal shape on a client, in postal order:
 | `state` | 100 | free text, suggestion list only |
 | `pincode` | 10 | `digits:6`, stored as **text** |
 
-**Every line is nullable.** A client may be a name and a mobile only — an
+**Every line is nullable.** A client may be a name and a type only — an
 app adds one standing in a corridor — and a required pincode would have made
 every row converted from `customers` unsaveable. `address` and `city` already
 existed; what changed is `address`' meaning, from the whole address to the

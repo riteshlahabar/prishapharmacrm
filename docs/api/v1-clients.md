@@ -11,8 +11,8 @@ What both apps write to the client book; what they read is
 ## POST /persons
 Whoever adds a client is one of its two assignees and may name the other.
 
-Body: `name`, `type` (an active `client_types.slug`), `mobile` (unique),
-optionally `email`, `specialization` and the six address lines —
+Body: `name` and `type` (an active `client_types.slug`); optionally `mobile`
+(unique if sent), `email`, `specialization` and the six address lines —
 `address`, `area`, `landmark`, `city`, `state`, `pincode` (`digits:6`),
 `client-address.md` — plus **the counterpart, optional**:
 `assigned_mr_id` from the telecaller app,

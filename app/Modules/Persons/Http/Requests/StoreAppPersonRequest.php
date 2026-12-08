@@ -57,8 +57,11 @@ class StoreAppPersonRequest extends FormRequest
                 'required', 'string',
                 Rule::exists('client_types', 'slug')->where('is_active', true),
             ],
+            // Optional, and unique when given: a rep adding a clinic they
+            // walked past may not have the number yet, and the one number
+            // they do have must not already be another client's.
             'mobile' => [
-                'required', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
+                'nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
                 Rule::unique('persons', 'mobile'),
             ],
             'email' => ['nullable', 'string', 'email', 'max:255'],
@@ -121,7 +124,9 @@ class StoreAppPersonRequest extends FormRequest
         return [
             'name' => $this->string('name')->trim()->value(),
             'type' => $this->string('type')->value(),
-            'mobile' => $this->string('mobile')->trim()->value(),
+            // NULL, not '', when the rep left it empty — see the unique
+            // index in the mobile-optional migration.
+            'mobile' => $this->filled('mobile') ? $this->string('mobile')->trim()->value() : null,
             'email' => $this->filled('email') ? $this->string('email')->trim()->lower()->value() : null,
             ...$this->addressPayload(),
             'specialization' => $this->filled('specialization')

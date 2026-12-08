@@ -47,22 +47,17 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
 `2026-12-01` **Import / export** .csv/.xlsx/.xls — rotated out to
   `history/2026-12-import-export.md`; mechanics in `docs/import-export.md`.
 
-`2026-12-01` **Visit address**: lat/long reverse geocoded by **keyless OSM
-  Nominatim** (`app/Core/Support/Geo/`) into `visits.location_address`,
-  shown above the raw reading in panel + MR app. `->afterResponse()`, not
-  queued (no worker); bulk `visits:backfill-addresses`. **Panel delete
-  retired** — buttons and `destroy` route commented out. `visit-address.md`.
-`2026-12-01` **Custom visit product lines**: the MR app visit form can add an
-  order not in the catalogue — name + amount, qty optional.
-  `visit_products.product_id` is nullable now, with `custom_name`;
-  `Services/VisitProductLines` splits posted rows (catalogue → Products
-  contract, custom → own amount), rules once in
-  `Requests/Concerns/BuildsProductLines`. API adds `is_custom`; panel + app
-  badge it **Custom**. `visit-custom-lines.md`.
-`2026-12-01` **MR Sale + Telecaller Sale tiles**: `summary()` on both repos
-  gained `sales_amount` (boxes × quoted cost, custom lines in); two tiles
-  gated like Visits / Calls, rupees via new `app/Core/Support/Money.php`
-  (Indian grouping, `short()` for the tile). Tiles now 4 to a wide row.
+`2026-12-01` Rotated out: the keyless OSM visit address with panel delete
+  retired, custom visit product lines, and the two Sale tiles with
+  `Support/Money.php` — `history/2026-12-visits-sales.md`; contracts
+  `visit-{address,custom-lines}.md`.
+
+`2026-12-08` **Client mobile optional, still unique**: nullable column plus a
+  real unique index (NULLs never collide; blank stores NULL, never `''`) —
+  until now uniqueness was a validation rule only. Panel form, both app
+  requests and the import all dropped `required`; an import row with no
+  mobile has no upsert key, so it is added on every import.
+  `modules/persons.md`, `import-export.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

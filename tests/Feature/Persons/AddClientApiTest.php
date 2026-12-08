@@ -18,6 +18,14 @@ use Tests\TestCase;
  */
 class AddClientApiTest extends TestCase
 {
+    /** Doctor, Hospital and Medical Store: the master ships empty. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedClientTypes();
+    }
+
     /** @return array<string, mixed> */
     private function body(array $overrides = []): array
     {
@@ -195,6 +203,30 @@ class AddClientApiTest extends TestCase
             ]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('mobile');
+    }
+
+    /**
+     * A rep standing outside a clinic may not have the number yet. The client
+     * is worth recording anyway, so the field is optional here as on the panel
+     * form — stored as NULL, which the unique index lets any number of clients
+     * share.
+     */
+    public function test_a_client_may_be_added_without_a_mobile(): void
+    {
+        $mr = $this->mr(Region::factory()->create());
+        $body = $this->body(['assigned_telecaller_id' => $this->telecaller()->id]);
+        unset($body['mobile']);
+
+        $this->actingAsApp($mr)
+            ->postJson('/api/v1/persons', $body)
+            ->assertCreated()
+            ->assertJsonPath('data.mobile', null);
+
+        $this->actingAsApp($mr)
+            ->postJson('/api/v1/persons', ['name' => 'Second Nameless', 'type' => 'doctor'])
+            ->assertCreated();
+
+        $this->assertSame(2, Person::whereNull('mobile')->count());
     }
 
     /** The type master is the vocabulary; a retired type is not postable. */

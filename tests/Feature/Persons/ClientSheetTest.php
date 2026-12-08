@@ -12,9 +12,10 @@ use Tests\TestCase;
  * Clients in and out of the panel as .csv, .xlsx and .xls.
  *
  * The rules worth guarding: the file is the rows the **filters** show, a row
- * is matched on **mobile** so a re-import corrects instead of duplicating,
- * and a bad row fails on its own with its line number while the rest of the
- * file still lands.
+ * is matched on **mobile** so a re-import corrects instead of duplicating, a
+ * row *without* a mobile is simply added (the column is optional), and a bad
+ * row fails on its own with its line number while the rest of the file still
+ * lands.
  */
 class ClientSheetTest extends TestCase
 {
@@ -78,7 +79,9 @@ class ClientSheetTest extends TestCase
             ->assertSee('Assigned MR (email)')
             ->assertSee('assigned_telecaller')
             // Compulsory columns are starred, as on every form in the panel.
-            ->assertSee('Mobile<span class="txt-danger">*</span>', false);
+            ->assertSee('Type<span class="txt-danger">*</span>', false)
+            // The mobile is not one of them: a client may have no number.
+            ->assertDontSee('Mobile<span class="txt-danger">*</span>', false);
     }
 
     public function test_a_csv_adds_new_clients(): void
@@ -201,16 +204,56 @@ class ClientSheetTest extends TestCase
 
     public function test_a_file_missing_a_compulsory_column_is_refused_once(): void
     {
+        // Name and Type are the compulsory pair; the mobile is not one of
+        // them, so the column that has to be missing here is Type.
         $this->actingAs($this->admin())->post('/clients/import', ['file' => $this->csv([
-            ['Name', 'Type'],
-            ['No Mobile', 'doctor'],
+            ['Name', 'Mobile'],
+            ['No Type', '9876500011'],
         ])])->assertSessionHas('error');
 
         $report = session('import_report');
 
         $this->assertNotNull($report['fatal']);
-        $this->assertStringContainsString('Mobile', $report['fatal']);
+        $this->assertStringContainsString('Type', $report['fatal']);
         $this->assertSame(0, $report['counts']['created']);
+    }
+
+    public function test_a_file_without_the_mobile_column_imports(): void
+    {
+        $this->actingAs($this->admin())->post('/clients/import', ['file' => $this->csv([
+            ['Name', 'Type', 'City'],
+            ['Dr. No Number', 'doctor', 'Nashik'],
+        ])])->assertSessionHas('success');
+
+        $this->assertDatabaseHas('persons', [
+            'name' => 'Dr. No Number',
+            // NULL, not '': two numberless clients must both fit under the
+            // unique index.
+            'mobile' => null,
+            'city' => 'Nashik',
+        ]);
+    }
+
+    public function test_a_blank_mobile_cell_is_stored_as_null_and_never_matched(): void
+    {
+        $file = fn () => $this->csv([
+            ['Name', 'Type', 'Mobile'],
+            ['First Nameless', 'doctor', ''],
+            ['Second Nameless', 'doctor', ''],
+        ]);
+
+        $this->actingAs($this->admin())->post('/clients/import', ['file' => $file()]);
+
+        $this->assertSame(2, session('import_report')['counts']['created']);
+        $this->assertSame(2, Person::whereNull('mobile')->count());
+
+        // Importing the same file again cannot correct a row it has no key
+        // for, so it adds both clients a second time — the behaviour the
+        // import screen warns about rather than a silent surprise.
+        $this->actingAs($this->admin())->post('/clients/import', ['file' => $file()]);
+
+        $this->assertSame(2, session('import_report')['counts']['created']);
+        $this->assertSame(4, Person::whereNull('mobile')->count());
     }
 
     public function test_an_exported_file_imports_straight_back(): void

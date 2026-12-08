@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Modules\Access\Database\Seeders\PermissionSeeder;
 use App\Modules\Access\Database\Seeders\RoleSeeder;
+use App\Modules\ClientTypes\Models\ClientType;
 use App\Modules\Regions\Models\Region;
 use App\Modules\Users\Database\Factories\UserFactory;
 use App\Modules\Users\Enums\UserRole;
@@ -46,6 +47,36 @@ abstract class TestCase extends BaseTestCase
         $this->seed([PermissionSeeder::class, RoleSeeder::class]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /**
+     * The client type vocabulary: Doctor, Hospital, Medical Store.
+     *
+     * `client_types` ships **empty** — its migration says why — so a test that
+     * posts, imports or renders a client has to put the types there itself.
+     * `PersonFactory` defaults to the `doctor` slug, and only that type carries
+     * a specialization, exactly as the three used to ship.
+     *
+     * `firstOrCreate` on the slug, so a test adding a type of its own before or
+     * after this call cannot collide with the unique index.
+     */
+    protected function seedClientTypes(): void
+    {
+        $types = [
+            ['doctor', 'Doctor', true],
+            ['hospital', 'Hospital', false],
+            ['medical', 'Medical Store', false],
+        ];
+
+        foreach ($types as $index => [$slug, $label, $hasSpecialization]) {
+            ClientType::query()->firstOrCreate(['slug' => $slug], [
+                'label' => $label,
+                'colour' => 'primary',
+                'has_specialization' => $hasSpecialization,
+                'is_active' => true,
+                'sort_order' => $index + 1,
+            ]);
+        }
     }
 
     /** An admin: every panel permission, no app access. */

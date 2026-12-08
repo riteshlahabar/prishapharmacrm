@@ -1,7 +1,7 @@
 # Import / Export
 
-Clients and products go **in and out**; the call report goes **out only** — a
-call is the record of a conversation, not a row to paste in.
+Clients and products go **in and out**; the call report **out only** — a call
+is the record of a conversation, not a row to paste in.
 
 Formats: **.csv, .xlsx, .xls** (`phpoffice/phpspreadsheet`).
 
@@ -12,15 +12,16 @@ Formats: **.csv, .xlsx, .xls** (`phpoffice/phpspreadsheet`).
 | `/calls` | `calls.export` | — |
 
 Five new permissions: re-run `PermissionSeeder` then `RoleSeeder` after
-deploy. Admin re-syncs to the full catalogue; no `*.export` / `*.import` is a
-telecaller default — a file leaves the panel's audit trail behind.
+deploy. Admin re-syncs to the full catalogue; no `*.export` / `*.import` is
+a telecaller default — a file leaves the panel's audit trail.
 
 ## Rules
 - **The file is the screen.** An export posts the list's own filters and goes
   through the same `*ForUser` clamp, so it cannot hold a row the viewer was
   not shown. Filters are read once per module (`Support/*Filters`).
 - **Upsert key**: clients by **mobile**, products by **name** — both unique,
-  so re-importing a corrected file corrects instead of duplicating.
+  so re-importing corrects instead of duplicating. A client's mobile is
+  optional, and no mobile is no key: that row is added every import.
 - **A file states a row**: a blank cell, or a column left out, clears it.
 - A bad row fails **alone**, with its line number and the field message the
   form would give. Unchanged rows report as "unchanged".

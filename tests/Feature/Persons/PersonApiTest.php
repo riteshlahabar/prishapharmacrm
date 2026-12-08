@@ -17,6 +17,14 @@ use Tests\TestCase;
  */
 class PersonApiTest extends TestCase
 {
+    /** Doctor, Hospital and Medical Store: the master ships empty. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedClientTypes();
+    }
+
     public function test_an_mr_sees_only_their_own_assignments(): void
     {
         $region = Region::factory()->create();

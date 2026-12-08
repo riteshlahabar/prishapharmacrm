@@ -17,8 +17,13 @@ namespace App\Modules\Persons\Support;
  */
 final class ClientSheetColumns
 {
-    /** Compulsory — a row without these cannot become a client. */
-    public const REQUIRED = ['name', 'type', 'mobile'];
+    /**
+     * Compulsory — a row without these cannot become a client. The mobile is
+     * **not** among them: it is optional on the form, so a file may not carry
+     * the column at all. It is still the column a row is *matched* on, and a
+     * row without one can only ever be a new client (ClientSheetImporter).
+     */
+    public const REQUIRED = ['name', 'type'];
 
     /**
      * The columns an import reads, `key => label`.

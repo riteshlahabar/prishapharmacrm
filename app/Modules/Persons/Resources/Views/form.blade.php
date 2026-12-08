@@ -76,10 +76,14 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label" for="mobile">Mobile <span class="txt-danger">*</span></label>
+                                {{-- No star and no `required`: a client may be on record with
+                                     no number yet. One client per number all the same, so the
+                                     field says so rather than leaving the 422 to explain. --}}
+                                <label class="form-label" for="mobile">Mobile</label>
                                 <input class="form-control @error('mobile') is-invalid @enderror" id="mobile" type="text"
-                                       name="mobile" value="{{ old('mobile', $person->mobile ?? '') }}" required>
+                                       name="mobile" value="{{ old('mobile', $person->mobile ?? '') }}">
                                 @error('mobile')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                <div class="form-text">Optional — but no two clients may share a number.</div>
                             </div>
 
                             <div class="col-md-6">

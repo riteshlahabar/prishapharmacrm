@@ -14,6 +14,8 @@
       $report       App\Core\Support\Sheet\ImportReport|null
       $backRoute    the list this import belongs to
       $keyColumn    the column a row is matched on, for the upsert note
+      $keyNote      optional: one more sentence under that note, for a module
+                    whose key column may be blank
 --}}
 <div class="card">
     <div class="card-header">
@@ -23,6 +25,7 @@
                 <span class="f-light">
                     Upload a <strong>.csv</strong>, <strong>.xlsx</strong> or <strong>.xls</strong> file —
                     a row whose <strong>{{ $keyColumn }}</strong> is already on record is updated, the rest are added
+                    @isset($keyNote)<br>{{ $keyNote }}@endisset
                 </span>
             </div>
             <div class="card-toolbar-actions">

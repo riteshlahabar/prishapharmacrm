@@ -20,7 +20,8 @@ use Illuminate\Validation\Rule;
  *    as null *does* clear the column, which is how an optional field like
  *    the email is emptied;
  *  - `mobile` is unique *ignoring this client*, so saving the form without
- *    touching the number is not a 422 against the row being edited.
+ *    touching the number is not a 422 against the row being edited. It is
+ *    optional like every other contact field: sent empty, it clears.
  *
  * Handing the client to a different counterpart stays allowed — that is the
  * one assignment this app owns — but moving your own side is not: an MR
@@ -60,8 +61,12 @@ class UpdateAppPersonRequest extends FormRequest
                 'sometimes', 'required', 'string',
                 Rule::exists('client_types', 'slug')->where('is_active', true),
             ],
+            // `nullable`, not `required`: the number is optional, so sending
+            // it empty clears it the way the email clears. Still unique
+            // ignoring this client, so re-saving an untouched form is not a
+            // 422 against the row being edited.
             'mobile' => [
-                'sometimes', 'required', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
+                'sometimes', 'nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
                 Rule::unique('persons', 'mobile')->ignore($person),
             ],
             'email' => ['sometimes', 'nullable', 'string', 'email', 'max:255'],
