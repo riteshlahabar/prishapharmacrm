@@ -59,6 +59,10 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   mobile has no upsert key, so it is added on every import.
   `modules/persons.md`, `import-export.md`.
 
+`2026-12-08` **Telecaller filter on All Clients**: the dropdown the filter bar
+  was missing. Controller, repository and export already read
+  `assigned_telecaller_id` — view only. `modules/persons.md`.
+
 ## Next step
 Before release: neither app has run on real hardware (this container has
 no device, emulator or web platform — `analyze` + tests are the ceiling),

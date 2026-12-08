@@ -65,7 +65,7 @@
                     <div class="card-body">
                         <form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
                             <div class="row g-2">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <input class="form-control" type="search" name="search"
                                            value="{{ $filters['search'] ?? '' }}"
                                            placeholder="Search name, mobile, email, area, city, state or pincode">
@@ -92,12 +92,26 @@
                                     </select>
                                 </div>
                                 --}}
-                                <div class="col-md-2">
+                                <div class="col-md-3">
                                     <select class="form-select" name="assigned_mr_id">
                                         <option value="">All MRs</option>
                                         @foreach($mrOptions as $mr)
                                             <option value="{{ $mr->id }}" @selected((string) ($filters['assigned_mr_id'] ?? '') === (string) $mr->id)>
                                                 {{ $mr->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    {{-- The telecaller half of the assignee pair. The
+                                         controller already read this key and the export
+                                         carries it through (ClientSheetController), so
+                                         only the control was missing. --}}
+                                    <select class="form-select" name="assigned_telecaller_id">
+                                        <option value="">All telecallers</option>
+                                        @foreach($telecallerOptions as $telecaller)
+                                            <option value="{{ $telecaller->id }}" @selected((string) ($filters['assigned_telecaller_id'] ?? '') === (string) $telecaller->id)>
+                                                {{ $telecaller->name }}
                                             </option>
                                         @endforeach
                                     </select>

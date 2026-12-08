@@ -247,6 +247,31 @@ class PersonPanelTest extends TestCase
         $this->actingAs($telecaller)->delete("/clients/{$person->id}")->assertForbidden();
     }
 
+    /**
+     * The list's telecaller dropdown: the options are the active telecallers
+     * and picking one narrows the list to that telecaller's clients.
+     */
+    public function test_the_list_filters_by_telecaller(): void
+    {
+        $mine = $this->telecaller([], ['name' => 'Asha Telecaller']);
+        $theirs = $this->telecaller([], ['name' => 'Bimal Telecaller']);
+
+        $kept = Person::factory()->assignedToTelecaller($mine)->create();
+        Person::factory()->assignedToTelecaller($theirs)->create();
+        Person::factory()->create();
+
+        $this->actingAs($this->admin())->get('/clients')
+            ->assertOk()
+            ->assertSee('All telecallers')
+            ->assertSee('Asha Telecaller')
+            ->assertSee('Bimal Telecaller');
+
+        $this->actingAs($this->admin())->get("/clients?assigned_telecaller_id={$mine->id}")
+            ->assertOk()
+            ->assertViewHas('clients', fn (LengthAwarePaginator $p) => $p->total() === 1
+                && $p->first()->is($kept));
+    }
+
     public function test_an_mr_has_no_panel_access(): void
     {
         $this->actingAs($this->mr())->get('/clients')->assertForbidden();
