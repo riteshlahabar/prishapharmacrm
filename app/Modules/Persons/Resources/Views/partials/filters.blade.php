@@ -1,0 +1,83 @@
+{{--
+    The client list's filter bar, in two rows: who (search, type, both
+    assignees), then where/what (pincode, status) with the actions.
+
+    Delete Selected sits beside Reset but submits the separate bulk-delete
+    form (`form="clients-bulk-delete"`) — forms cannot nest, so the button
+    and the row checkboxes point at it by id.
+--}}
+<form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
+    {{-- Row 1 --}}
+    <div class="row g-2 mb-2">
+        <div class="col-md-4">
+            <input class="form-control" type="search" name="search"
+                   value="{{ $filters['search'] ?? '' }}"
+                   placeholder="Search name, mobile, email, area, city, state or pincode">
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="type">
+                <option value="">All types</option>
+                @foreach($types as $type)
+                    <option value="{{ $type->slug }}" @selected(($filters['type'] ?? '') === $type->slug)>
+                        {{ $type->label }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        {{-- Region filter retired with region (history/2026-12-region-retired.md). --}}
+        <div class="col-md-3">
+            <select class="form-select" name="assigned_mr_id">
+                <option value="">All MRs</option>
+                @foreach($mrOptions as $mr)
+                    <option value="{{ $mr->id }}" @selected((string) ($filters['assigned_mr_id'] ?? '') === (string) $mr->id)>
+                        {{ $mr->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="assigned_telecaller_id">
+                <option value="">All telecallers</option>
+                @foreach($telecallerOptions as $telecaller)
+                    <option value="{{ $telecaller->id }}" @selected((string) ($filters['assigned_telecaller_id'] ?? '') === (string) $telecaller->id)>
+                        {{ $telecaller->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+
+    {{-- Row 2 --}}
+    <div class="row g-2 align-items-center">
+        <div class="col-md-2">
+            <input class="form-control" type="text" name="pincode" inputmode="numeric"
+                   maxlength="6" value="{{ $filters['pincode'] ?? '' }}" placeholder="Pincode">
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="status">
+                <option value="">All statuses</option>
+                <option value="active" @selected(($filters['status'] ?? '') === 'active')>Active only</option>
+                <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Inactive only</option>
+            </select>
+        </div>
+        <div class="col-md-8">
+            <div class="filter-actions">
+                <div class="form-check me-2">
+                    <input class="form-check-input" id="unassigned" type="checkbox" name="unassigned"
+                           value="1" @checked($filters['unassigned'] ?? false)>
+                    <label class="form-check-label" for="unassigned">Missing an MR or a telecaller</label>
+                </div>
+                <button class="btn btn-outline-primary" type="submit">
+                    <i data-feather="search"></i> Filter
+                </button>
+                <a class="btn btn-light" href="{{ route('clients.index') }}">Reset</a>
+                @can('persons.delete')
+                <button class="btn btn-danger" type="submit" form="clients-bulk-delete"
+                        id="bulk-delete-btn" disabled>
+                    <i data-feather="trash-2"></i> Delete Selected (<span id="bulk-delete-count">0</span>)
+                </button>
+                @endcan
+            </div>
+        </div>
+    </div>
+</form>

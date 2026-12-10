@@ -44,6 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::post('clients/import', [ClientSheetController::class, 'import'])
         ->middleware('permission:persons.import')->name('clients.import');
 
+    // Delete Selected: the same permission as deleting one client.
+    Route::delete('clients/bulk', [PersonController::class, 'bulkDestroy'])
+        ->middleware('permission:persons.delete')->name('clients.bulk-destroy');
+
     Route::resource('clients', PersonController::class)
         ->parameters(['clients' => 'person'])
         ->middlewareFor(['index', 'show'], 'permission:persons.view')

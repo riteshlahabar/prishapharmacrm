@@ -5,6 +5,7 @@ namespace App\Modules\Persons\Repositories\Contracts;
 use App\Core\Contracts\RepositoryInterface;
 use App\Modules\Persons\Models\Person;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\LazyCollection;
 
 /**
@@ -34,6 +35,14 @@ interface PersonRepositoryInterface extends RepositoryInterface
      * a row is a new client or an update to one already on record.
      */
     public function findByMobile(string $mobile): ?Person;
+
+    /**
+     * The persons with these ids; ids not on record are simply absent.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Person>
+     */
+    public function findMany(array $ids): Collection;
 
     /** How many persons sit in each of these regions, keyed by region id. */
     /** How many rows match, without pulling a page of them. */

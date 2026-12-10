@@ -4,7 +4,9 @@ namespace App\Modules\Persons\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Modules\ClientTypes\Services\Contracts\ClientTypeServiceInterface;
+use App\Modules\Persons\Http\Requests\BulkDestroyPersonRequest;
 use App\Modules\Persons\Http\Requests\StorePersonRequest;
+use App\Modules\Persons\Services\Contracts\PersonBulkDeleterInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
 use App\Modules\Persons\Support\IndianStates;
 use App\Modules\Regions\Services\Contracts\RegionServiceInterface;
@@ -90,6 +92,29 @@ class PersonController extends Controller
         $this->persons->delete($person);
 
         return redirect()->route('clients.index')->with('success', 'Client deleted.');
+    }
+
+    /**
+     * Delete Selected. Clients with visits or call logs are kept, as with a
+     * single delete, and named in a warning rather than failing the batch.
+     */
+    public function bulkDestroy(BulkDestroyPersonRequest $request, PersonBulkDeleterInterface $deleter): RedirectResponse
+    {
+        ['deleted' => $deleted, 'kept' => $kept] = $deleter->delete($request->ids());
+
+        // Back to the same filters and page the admin was looking at.
+        $redirect = redirect()->to(url()->previous(route('clients.index')));
+
+        if ($deleted > 0) {
+            $redirect->with('success', "{$deleted} client(s) deleted.");
+        }
+
+        if ($kept !== []) {
+            $redirect->with('error', count($kept).' client(s) not deleted because they have visits or call logs: '
+                .implode(', ', array_slice($kept, 0, 10)).(count($kept) > 10 ? ', …' : '').'.');
+        }
+
+        return $redirect;
     }
 
     public function toggle(int|string $person): RedirectResponse

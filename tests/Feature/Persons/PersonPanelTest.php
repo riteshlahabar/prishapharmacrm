@@ -57,7 +57,7 @@ class PersonPanelTest extends TestCase
             'type' => 'doctor',
             // The payload lower-cases the address.
             'email' => 'anjali@example.com',
-            'region_id' => $region->id,
+            // 'region_id' => $region->id, — region retired: a posted region_id is ignored.
             'assigned_mr_id' => $mr->id,
         ]);
     }

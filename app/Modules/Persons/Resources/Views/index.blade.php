@@ -63,92 +63,25 @@
                     </div>
 
                     <div class="card-body">
-                        <form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
-                            <div class="row g-2">
-                                <div class="col-md-4">
-                                    <input class="form-control" type="search" name="search"
-                                           value="{{ $filters['search'] ?? '' }}"
-                                           placeholder="Search name, mobile, email, area, city, state or pincode">
-                                </div>
-                                <div class="col-md-2">
-                                    <select class="form-select" name="type">
-                                        <option value="">All types</option>
-                                        @foreach($types as $type)
-                                            <option value="{{ $type->slug }}" @selected(($filters['type'] ?? '') === $type->slug)>
-                                                {{ $type->label }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                {{-- Region filter, retired with region
-                                <div class="col-md-2">
-                                    <select class="form-select" name="region_id">
-                                        <option value="">All regions</option>
-                                        @foreach($regionOptions as $region)
-                                            <option value="{{ $region->id }}" @selected((string) ($filters['region_id'] ?? '') === (string) $region->id)>
-                                                {{ $region->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                --}}
-                                <div class="col-md-3">
-                                    <select class="form-select" name="assigned_mr_id">
-                                        <option value="">All MRs</option>
-                                        @foreach($mrOptions as $mr)
-                                            <option value="{{ $mr->id }}" @selected((string) ($filters['assigned_mr_id'] ?? '') === (string) $mr->id)>
-                                                {{ $mr->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    {{-- The telecaller half of the assignee pair. The
-                                         controller already read this key and the export
-                                         carries it through (ClientSheetController), so
-                                         only the control was missing. --}}
-                                    <select class="form-select" name="assigned_telecaller_id">
-                                        <option value="">All telecallers</option>
-                                        @foreach($telecallerOptions as $telecaller)
-                                            <option value="{{ $telecaller->id }}" @selected((string) ($filters['assigned_telecaller_id'] ?? '') === (string) $telecaller->id)>
-                                                {{ $telecaller->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    {{-- "Who else is in this pincode" — the
-                                         question a rep planning a day asks. --}}
-                                    <input class="form-control" type="text" name="pincode" inputmode="numeric"
-                                           maxlength="6" value="{{ $filters['pincode'] ?? '' }}" placeholder="Pincode">
-                                </div>
-                                <div class="col-md-2">
-                                    <select class="form-select" name="status">
-                                        <option value="">All statuses</option>
-                                        <option value="active" @selected(($filters['status'] ?? '') === 'active')>Active only</option>
-                                        <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Inactive only</option>
-                                    </select>
-                                </div>
-                                <div class="col-12">
-                                    <div class="filter-actions">
-                                        <div class="form-check me-2">
-                                            <input class="form-check-input" id="unassigned" type="checkbox" name="unassigned"
-                                                   value="1" @checked($filters['unassigned'] ?? false)>
-                                            <label class="form-check-label" for="unassigned">Missing an MR or a telecaller</label>
-                                        </div>
-                                        <button class="btn btn-outline-primary" type="submit">
-                                            <i data-feather="search"></i> Filter
-                                        </button>
-                                        <a class="btn btn-light" href="{{ route('clients.index') }}">Reset</a>
-                                    </div>
-                                </div>
-                            </div>
+                        @include('persons::partials.filters')
+
+                        @can('persons.delete')
+                        {{-- Filled by the row checkboxes through their form="" attribute. --}}
+                        <form id="clients-bulk-delete" method="POST" action="{{ route('clients.bulk-destroy') }}" class="d-none">
+                            @csrf @method('DELETE')
                         </form>
+                        @endcan
 
                         <div class="table-responsive">
                             <table class="table table-hover table-striped align-middle">
                                 <thead>
                                     <tr>
+                                        @can('persons.delete')
+                                        <th style="width: 1%">
+                                            <input class="form-check-input" id="select-all-clients" type="checkbox"
+                                                   title="Select all on this page" aria-label="Select all clients on this page">
+                                        </th>
+                                        @endcan
                                         <th>Name</th>
                                         <th>Type</th>
                                         <th>Mobile</th>
@@ -163,6 +96,13 @@
                                 <tbody>
                                     @forelse($clients as $person)
                                     <tr>
+                                        @can('persons.delete')
+                                        <td>
+                                            <input class="form-check-input js-client-check" type="checkbox" name="ids[]"
+                                                   value="{{ $person->id }}" form="clients-bulk-delete"
+                                                   aria-label="Select {{ $person->name }}">
+                                        </td>
+                                        @endcan
                                         <td>
                                             <a class="fw-bold" href="{{ route('clients.show', $person->id) }}">{{ $person->name }}</a>
                                             @if($person->specialization)
@@ -221,7 +161,7 @@
                                         </td>
                                     </tr>
                                     @empty
-                                    <tr><td class="text-center py-4" colspan="8">No clients match these filters.</td></tr>
+                                    <tr><td class="text-center py-4" colspan="{{ auth()->user()->can('persons.delete') ? 9 : 8 }}">No clients match these filters.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -236,3 +176,9 @@
     </div>
 </div>
 @endsection
+
+@can('persons.delete')
+@section('scripts')
+    @include('persons::partials.bulk-delete-script')
+@endsection
+@endcan

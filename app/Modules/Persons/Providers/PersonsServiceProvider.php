@@ -11,7 +11,9 @@ use App\Modules\Persons\Services\ClientSheetExporter;
 use App\Modules\Persons\Services\ClientSheetImporter;
 use App\Modules\Persons\Services\Contracts\ClientSheetExporterInterface;
 use App\Modules\Persons\Services\Contracts\ClientSheetImporterInterface;
+use App\Modules\Persons\Services\Contracts\PersonBulkDeleterInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
+use App\Modules\Persons\Services\PersonBulkDeleter;
 use App\Modules\Persons\Services\PersonService;
 
 class PersonsServiceProvider extends ModuleServiceProvider
@@ -29,6 +31,7 @@ class PersonsServiceProvider extends ModuleServiceProvider
         return [
             PersonRepositoryInterface::class => EloquentPersonRepository::class,
             PersonServiceInterface::class => PersonService::class,
+            PersonBulkDeleterInterface::class => PersonBulkDeleter::class,
             // Import and export are their own contracts, not more methods on
             // PersonService: the CRUD screens must not depend on how a file
             // is written (docs/import-export.md).

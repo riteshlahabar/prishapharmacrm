@@ -7,6 +7,7 @@ use App\Modules\Persons\Models\Person;
 use App\Modules\Persons\Repositories\Contracts\PersonRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\LazyCollection;
 
@@ -106,6 +107,13 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     {
         /** @var Person|null */
         return $this->query()->where('mobile', trim($mobile))->first();
+    }
+
+    /** Delete Selected's rows — bound parameters, never interpolated. */
+    public function findMany(array $ids): Collection
+    {
+        /** @var Collection<int, Person> */
+        return $this->query()->whereKey($ids)->get();
     }
 
     /** How many rows match, without pulling a page of them. */
