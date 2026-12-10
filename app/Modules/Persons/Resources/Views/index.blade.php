@@ -167,7 +167,7 @@
                             </table>
                         </div>
 
-                        @include('partials.pagination', ['paginator' => $clients, 'noun' => 'client'])
+                        @include('partials.pagination', ['paginator' => $clients, 'noun' => 'client', 'perPageOptions' => $perPageOptions])
                     </div>
                 </div>
             </div>

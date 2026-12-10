@@ -7,6 +7,10 @@
     and the row checkboxes point at it by id.
 --}}
 <form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
+    {{-- Keep the rows-per-page choice across a filter change; Reset clears it. --}}
+    @if(request()->filled('per_page'))
+        <input type="hidden" name="per_page" value="{{ $clients->perPage() }}">
+    @endif
     {{-- Row 1 --}}
     <div class="row g-2 mb-2">
         <div class="col-md-4">

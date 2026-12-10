@@ -26,6 +26,9 @@ use Illuminate\View\View;
  */
 class PersonController extends Controller
 {
+    /** Rows-per-page sizes on the list; the first is the default. */
+    private const PER_PAGE_OPTIONS = [20, 50, 100, 200, 500];
+
     public function __construct(
         private readonly PersonServiceInterface $persons,
         private readonly RegionServiceInterface $regions,
@@ -47,9 +50,22 @@ class PersonController extends Controller
         ];
 
         return view('persons::index', [
-            'clients' => $this->persons->paginateForUser($request->user(), $filters, 20),
+            'clients' => $this->persons->paginateForUser($request->user(), $filters, $this->perPage($request)),
             'filters' => $filters,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
         ] + $this->pickers());
+    }
+
+    /**
+     * Only a size from the list: anything else (a typo, `per_page=100000`)
+     * falls back to the default rather than letting one request pull the
+     * whole client book.
+     */
+    private function perPage(Request $request): int
+    {
+        $size = $request->integer('per_page', self::PER_PAGE_OPTIONS[0]);
+
+        return in_array($size, self::PER_PAGE_OPTIONS, true) ? $size : self::PER_PAGE_OPTIONS[0];
     }
 
     public function create(): View
