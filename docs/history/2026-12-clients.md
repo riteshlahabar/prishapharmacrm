@@ -11,3 +11,7 @@ address to the phone (`url_launcher`). Contract:
 Defined once in `Requests/Concerns/BuildsAddress` for the panel and both
 apps; `Person::fullAddress()` joins them, and the API adds `full_address`.
 The client list filters and searches on them. Detail: `docs/client-address.md`.
+
+`2026-12-08` **Telecaller filter on All Clients**: the dropdown the filter bar
+was missing. Controller, repository and export already read
+`assigned_telecaller_id` — view only. `modules/persons.md`.

@@ -17,9 +17,9 @@ use Illuminate\Http\Request;
 /**
  * `/api/v1/persons` — the contact list both apps work from.
  *
- * Scoping is by role and happens server-side: a telecaller sees the persons
- * every client — region is retired — and an MR sees the ones assigned to
- * them, clamped server-side from the token.
+ * Scoping is by role and happens server-side, from the token: an MR sees the
+ * clients they are the assigned MR of, a telecaller the ones they are the
+ * assigned telecaller of — never another rep's.
  *
  * For a telecaller the list doubles as the call queue, so each row carries
  * the last call *they* made on that person. That comes from the Calls module
@@ -50,9 +50,15 @@ class PersonController extends Controller
             'status' => 'active',
         ];
 
-        // An MR works their own assignments.
+        // Each rep works their own assignments only: an MR the clients they
+        // are the MR of, a telecaller the ones they are the telecaller of.
+        // The telecaller clamp replaces the region scope that went with
+        // region — without it, the call queue showed every telecaller's
+        // clients. An unassigned client reaches no app until admin assigns it.
         if ($user->isMr()) {
             $filters['assigned_mr_id'] = $user->id;
+        } elseif ($user->isTelecaller()) {
+            $filters['assigned_telecaller_id'] = $user->id;
         }
 
         // "My clients" asks a different question from the call queue: the

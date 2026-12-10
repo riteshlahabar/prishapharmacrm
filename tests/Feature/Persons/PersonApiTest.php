@@ -11,9 +11,8 @@ use Tests\TestCase;
 /**
  * `/api/v1/persons` — the one endpoint both apps share.
  *
- * Scoping is by role and happens server-side: a telecaller sees the persons in
- * the regions they cover, an MR sees the ones assigned to them. The app never
- * sends a region filter it could tamper with.
+ * Scoping is by role and happens server-side, from the token: each rep sees
+ * only the clients they are the assigned MR or telecaller of.
  */
 class PersonApiTest extends TestCase
 {
@@ -72,6 +71,27 @@ class PersonApiTest extends TestCase
             ->assertJsonPath('meta.total', 0);
     }
 
+    /**
+     * The call queue is the telecaller's own clients: not another
+     * telecaller's, and not an unassigned one.
+     */
+    public function test_a_telecaller_sees_only_their_own_clients(): void
+    {
+        $mine = $this->telecaller();
+        $theirs = $this->telecaller();
+
+        $own = Person::factory()->count(2)->assignedToTelecaller($mine)->create();
+        Person::factory()->count(3)->assignedToTelecaller($theirs)->create();
+        Person::factory()->create();
+
+        $ids = $this->actingAsApp($mine)->getJson('/api/v1/persons')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->json('data.*.id');
+
+        $this->assertEqualsCanonicalizing($own->pluck('id')->all(), $ids);
+    }
+
     /** The apps work a live list; a deactivated person is not today's work. */
     public function test_deactivated_persons_are_left_out_for_both_apps(): void
     {
@@ -79,8 +99,8 @@ class PersonApiTest extends TestCase
         $mr = $this->mr($region);
         $telecaller = $this->telecaller([$region]);
 
-        Person::factory()->inRegion($region)->assignedToMr($mr)->create();
-        Person::factory()->inRegion($region)->assignedToMr($mr)->inactive()->create();
+        Person::factory()->inRegion($region)->assignedToMr($mr)->assignedToTelecaller($telecaller)->create();
+        Person::factory()->inRegion($region)->assignedToMr($mr)->assignedToTelecaller($telecaller)->inactive()->create();
 
         $this->actingAsApp($mr)->getJson('/api/v1/persons')
             ->assertOk()
@@ -112,9 +132,9 @@ class PersonApiTest extends TestCase
         $region = Region::factory()->create();
         $telecaller = $this->telecaller([$region]);
 
-        Person::factory()->inRegion($region)->create(['name' => 'Dr Anjali Rao']);
-        Person::factory()->inRegion($region)->hospital()->create(['name' => 'Sunrise Hospital']);
-        Person::factory()->inRegion($region)->medical()->create(['name' => 'Patel Medicals']);
+        Person::factory()->inRegion($region)->assignedToTelecaller($telecaller)->create(['name' => 'Dr Anjali Rao']);
+        Person::factory()->inRegion($region)->assignedToTelecaller($telecaller)->hospital()->create(['name' => 'Sunrise Hospital']);
+        Person::factory()->inRegion($region)->assignedToTelecaller($telecaller)->medical()->create(['name' => 'Patel Medicals']);
 
         $this->actingAsApp($telecaller)->getJson('/api/v1/persons?search=Anjali')
             ->assertOk()
@@ -136,7 +156,7 @@ class PersonApiTest extends TestCase
     {
         $region = Region::factory()->create();
         $telecaller = $this->telecaller([$region]);
-        $person = Person::factory()->inRegion($region)->create();
+        $person = Person::factory()->inRegion($region)->assignedToTelecaller($telecaller)->create();
 
         CallLog::factory()->forTelecaller($telecaller)->forPerson($person)->calledDaysAgo(3)->create();
         $latest = CallLog::factory()->forTelecaller($telecaller)->forPerson($person)->converted()->create();
@@ -152,7 +172,7 @@ class PersonApiTest extends TestCase
         $region = Region::factory()->create();
         $mine = $this->telecaller([$region]);
         $theirs = $this->telecaller([$region]);
-        $person = Person::factory()->inRegion($region)->create();
+        $person = Person::factory()->inRegion($region)->assignedToTelecaller($mine)->create();
 
         CallLog::factory()->forTelecaller($theirs)->forPerson($person)->create();
 
@@ -165,7 +185,7 @@ class PersonApiTest extends TestCase
     {
         $region = Region::factory()->create();
         $telecaller = $this->telecaller([$region]);
-        Person::factory()->inRegion($region)->create();
+        Person::factory()->inRegion($region)->assignedToTelecaller($telecaller)->create();
 
         $this->actingAsApp($telecaller)->getJson('/api/v1/persons')
             ->assertOk()

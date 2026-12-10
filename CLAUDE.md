@@ -59,9 +59,10 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   mobile has no upsert key, so it is added on every import.
   `modules/persons.md`, `import-export.md`.
 
-`2026-12-08` **Telecaller filter on All Clients**: the dropdown the filter bar
-  was missing. Controller, repository and export already read
-  `assigned_telecaller_id` — view only. `modules/persons.md`.
+Rotated: the All Clients telecaller filter (`history/2026-12-clients.md`).
+
+`2026-12-10` **Clients**: panel bulk delete + per-page 20–500; the telecaller
+  app's call queue is now **own clients only** (it showed all). `persons.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

@@ -43,14 +43,14 @@ class MyClientsApiTest extends TestCase
             ->assertJsonPath('meta.total', 2);
     }
 
-    public function test_a_telecaller_sees_the_clients_assigned_to_them_not_their_whole_region(): void
+    public function test_a_telecaller_sees_only_the_clients_assigned_to_them(): void
     {
         $region = Region::factory()->create();
         $telecaller = $this->telecaller([$region]);
 
         Person::factory()->count(2)->inRegion($region)->assignedToTelecaller($telecaller)->create();
-        // In their territory, but somebody else's client — on the queue, not
-        // in My Clients. This is the pair of lists not agreeing, on purpose.
+        // Not theirs: in neither My Clients nor the call queue, which is
+        // clamped to the telecaller's own clients too.
         Person::factory()->count(4)->inRegion($region)->create();
 
         $this->actingAsApp($telecaller)->getJson('/api/v1/persons?mine=1')
@@ -59,7 +59,7 @@ class MyClientsApiTest extends TestCase
 
         $this->actingAsApp($telecaller)->getJson('/api/v1/persons')
             ->assertOk()
-            ->assertJsonPath('meta.total', 6);
+            ->assertJsonPath('meta.total', 2);
     }
 
     /**

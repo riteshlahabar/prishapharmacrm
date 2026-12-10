@@ -15,14 +15,15 @@ person. Routes are `clients.*`; the permissions stay `persons.*`.
 | app add + edit | `Services/PersonService.php` | ✅ |
 | standard address | `Requests/Concerns/BuildsAddress` | ✅ |
 | import + export, 3 formats | `import-export.md` | ✅ |
+| bulk delete, per-page | `Services/PersonBulkDeleter` | ✅ |
 
 ## Notes
 Columns: `schema.md`. `type` holds a `client_types.slug`, a master the panel
 edits (`modules/client-types.md`); `clientType()` gives the label and badge
 (eager loaded in lists), and its `has_specialization` keeps the column.
 
-`paginateForUser()` is unscoped — region is retired, so everyone sees the
-whole master. Assignee validation checks the target's **role**.
+Panel `paginateForUser()` is unscoped (region retired). Assignee validation
+checks the target's **role**.
 
 The six address lines, all optional, live once in `Concerns/BuildsAddress`:
 **`client-address.md`**.
@@ -30,9 +31,9 @@ The six address lines, all optional, live once in `Concerns/BuildsAddress`:
 The P2 migration *renames* `customers`: rows survive, and converted ones
 arrive as `type=doctor` to re-type.
 
-`/api/v1/persons` reuses `paginateForUser`, active only, and adds
-`last_call` via the **Calls contract** (`api/v1-telecaller.md`). `show` and
-`edit` go through `findForUser`; denial reads as 404.
+`/api/v1/persons` is the caller's **own** clients only (MR or telecaller
+assignee), active, plus `last_call` (**Calls contract**). Panel `show`/`edit`
+use `findForUser`; denial is a 404.
 
 `createForApp` and `updateForApp` are the apps' only writes; both clamp on
 **ownership** — anyone else's client is a 404 (`api/v1-clients.md`).
@@ -43,4 +44,4 @@ key, so that row is added; the export obeys the list filters —
 `import-export.md`.
 
 ## Next
-Done. Apps add and correct their own clients.
+Done.
