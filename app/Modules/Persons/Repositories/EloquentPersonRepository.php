@@ -82,6 +82,9 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
         return $this->applyFilters($this->query(), $filters)
             ->with(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])
             ->latest()
+            // An import writes many clients in one second: without a tie-breaker
+            // they swap between pages, and one is shown twice and another missed.
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
     }
