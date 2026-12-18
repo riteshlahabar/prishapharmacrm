@@ -59,10 +59,11 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   mobile has no upsert key, so it is added on every import.
   `modules/persons.md`, `import-export.md`.
 
-Rotated: the All Clients telecaller filter (`history/2026-12-clients.md`).
-
 `2026-12-10` **Clients**: panel bulk delete + per-page 20–500; the telecaller
   app's call queue is now **own clients only** (it showed all). `persons.md`.
+`2026-12-18` **Up to 5 mobiles per client** (`other_mobiles`); the client
+  import only adds, never overwrites — `docs/client-mobiles.md`.
+`2026-12-18` **Offline client lists**: `/persons/sync-state`, see `docs/api/v1-clients-lists.md`.
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

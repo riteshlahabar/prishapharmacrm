@@ -18,6 +18,7 @@ final class SheetWriter
     /**
      * @param  array<int, string>  $headings
      * @param  iterable<int, array<int, mixed>>  $rows
+     * @param  list<int>  $textColumns  0-based columns Excel must keep as text
      */
     public static function download(
         string $noun,
@@ -26,12 +27,13 @@ final class SheetWriter
         iterable $rows,
         ?string $from = null,
         ?string $to = null,
+        array $textColumns = [],
     ): Response {
         $filename = self::filename($noun, $format, $from, $to);
 
         return $format === SheetFormat::Csv
             ? CsvStream::stream($filename, $headings, $rows)
-            : SpreadsheetFile::download($filename, $format, ucfirst($noun), $headings, $rows);
+            : SpreadsheetFile::download($filename, $format, ucfirst($noun), $headings, $rows, $textColumns);
     }
 
     /**

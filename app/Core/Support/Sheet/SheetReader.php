@@ -112,7 +112,9 @@ final class SheetReader
         $row = [];
 
         foreach ($this->map as $key => $index) {
-            $value = trim((string) ($cells[$index] ?? ''));
+            // Cell prefixes a leading = + - @ with a quote on the way out;
+            // take it off again, or "+91 98…" would not survive a round trip.
+            $value = preg_replace('/^\'(?=[=+\-@])/', '', trim((string) ($cells[$index] ?? '')));
 
             $row[$key] = $value === '' || in_array(mb_strtolower($value), self::BLANKS, true)
                 ? null

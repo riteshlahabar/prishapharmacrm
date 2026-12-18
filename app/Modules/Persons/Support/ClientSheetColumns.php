@@ -20,10 +20,13 @@ final class ClientSheetColumns
     /**
      * Compulsory — a row without these cannot become a client. The mobile is
      * **not** among them: it is optional on the form, so a file may not carry
-     * the column at all. It is still the column a row is *matched* on, and a
-     * row without one can only ever be a new client (ClientSheetImporter).
+     * the column at all. A row is matched on its name, and its numbers are
+     * what an import may add to a client on record (ClientSheetImporter).
      */
     public const REQUIRED = ['name', 'type'];
+
+    /** The five number columns; the first is the primary. */
+    public const MOBILES = ['mobile', 'mobile_2', 'mobile_3', 'mobile_4', 'mobile_5'];
 
     /**
      * The columns an import reads, `key => label`.
@@ -40,6 +43,10 @@ final class ClientSheetColumns
             'name' => 'Name',
             'type' => 'Type',
             'mobile' => 'Mobile',
+            'mobile_2' => 'Mobile 2',
+            'mobile_3' => 'Mobile 3',
+            'mobile_4' => 'Mobile 4',
+            'mobile_5' => 'Mobile 5',
             'email' => 'Email',
             // The standard address, in postal order (docs/client-address.md).
             'address' => 'Address',
@@ -84,18 +91,48 @@ final class ClientSheetColumns
     }
 
     /**
-     * One filled-in row, so the template shows the expected shape of a type
-     * slug, a mobile, a pincode and the status words rather than describing
-     * them in prose.
+     * Where the number columns sit, 0-based: Excel must keep them as text,
+     * or a mobile turns into 9.8E+09. The template and the export share it,
+     * since `exportable()` only adds a column at the end.
+     *
+     * @return list<int>
+     */
+    public static function textColumns(): array
+    {
+        return array_keys(array_intersect(array_keys(self::importable()), [...self::MOBILES, 'pincode']));
+    }
+
+    /**
+     * Three filled-in rows, so the template shows the expected shape of a
+     * type slug, a pincode and the status words, and how a client with one
+     * number, three numbers and all five is written.
+     *
+     * The names and numbers are plainly made up: a template uploaded with its
+     * examples still in it must not look like a real client.
      *
      * @param  string  $type  a slug that really exists in this deployment
-     * @return array<int, string>
+     * @return array<int, array<int, string>>
      */
-    public static function templateExample(string $type): array
+    public static function templateExamples(string $type): array
     {
         return [
-            'Dr. A. Sharma', $type, '9876543210', 'a.sharma@example.com',
-            '12 Shivaji Road', 'Gangapur', 'Opposite City Hospital', 'Nashik',
+            self::example($type, 'Dr. Sample One', 'sample.one@example.com', ['9000000001']),
+            self::example($type, 'Dr. Sample Two', 'sample.two@example.com', ['9000000011', '9000000012', '9000000013']),
+            self::example($type, 'Dr. Sample Three', 'sample.three@example.com', [
+                '9000000021', '9000000022', '9000000023', '9000000024', '9000000025',
+            ]),
+        ];
+    }
+
+    /**
+     * @param  list<string>  $mobiles
+     * @return array<int, string>
+     */
+    private static function example(string $type, string $name, string $email, array $mobiles): array
+    {
+        return [
+            $name, $type, ...array_pad($mobiles, count(self::MOBILES), ''), $email,
+            '12 Sample Road', 'Sample Area', 'Opposite Sample Hospital', 'Nashik',
             'Maharashtra', '422005', 'Cardiology', '', '', 'active',
         ];
     }

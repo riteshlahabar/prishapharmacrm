@@ -12,10 +12,9 @@ use Tests\TestCase;
  * Clients in and out of the panel as .csv, .xlsx and .xls.
  *
  * The rules worth guarding: the file is the rows the **filters** show, a row
- * is matched on **mobile** so a re-import corrects instead of duplicating, a
- * row *without* a mobile is simply added (the column is optional), and a bad
- * row fails on its own with its line number while the rest of the file still
- * lands.
+ * on record is never overwritten, and a bad row fails on its own with its
+ * line number while the rest of the file still lands. What counts as a
+ * duplicate, and who gains a number, is ClientImportDuplicatesTest.
  */
 class ClientSheetTest extends TestCase
 {
@@ -103,7 +102,7 @@ class ClientSheetTest extends TestCase
         ]);
     }
 
-    public function test_a_row_whose_mobile_is_on_record_updates_that_client(): void
+    public function test_a_row_whose_mobile_is_on_record_never_updates_that_client(): void
     {
         $client = Person::factory()->create([
             'name' => 'Old Name', 'type' => 'doctor', 'mobile' => '9876500002', 'city' => 'Pune',
@@ -114,7 +113,8 @@ class ClientSheetTest extends TestCase
             ['New Name', 'doctor', '9876500002', 'Nashik'],
         ])]);
 
-        $this->assertDatabaseHas('persons', ['id' => $client->id, 'name' => 'New Name', 'city' => 'Nashik']);
+        $this->assertDatabaseHas('persons', ['id' => $client->id, 'name' => 'Old Name', 'city' => 'Pune']);
+        $this->assertSame(1, session('import_report')['failed']);
         $this->assertSame(1, Person::where('mobile', '9876500002')->count(), 'a re-import must not duplicate');
     }
 
@@ -234,7 +234,7 @@ class ClientSheetTest extends TestCase
         ]);
     }
 
-    public function test_a_blank_mobile_cell_is_stored_as_null_and_never_matched(): void
+    public function test_a_blank_mobile_cell_is_stored_as_null_and_matched_by_name(): void
     {
         $file = fn () => $this->csv([
             ['Name', 'Type', 'Mobile'],
@@ -247,13 +247,11 @@ class ClientSheetTest extends TestCase
         $this->assertSame(2, session('import_report')['counts']['created']);
         $this->assertSame(2, Person::whereNull('mobile')->count());
 
-        // Importing the same file again cannot correct a row it has no key
-        // for, so it adds both clients a second time — the behaviour the
-        // import screen warns about rather than a silent surprise.
+        // The name is the key, so the same file again is two duplicates.
         $this->actingAs($this->admin())->post('/clients/import', ['file' => $file()]);
 
-        $this->assertSame(2, session('import_report')['counts']['created']);
-        $this->assertSame(4, Person::whereNull('mobile')->count());
+        $this->assertSame(2, session('import_report')['counts']['skipped']);
+        $this->assertSame(2, Person::whereNull('mobile')->count());
     }
 
     public function test_an_exported_file_imports_straight_back(): void

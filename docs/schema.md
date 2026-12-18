@@ -4,15 +4,14 @@
 `users` (name, email, password, mobile uniq, role `admin|mr|telecaller`,
   region_id→regions nullOnDelete — an MR's territory, is_active)
 `personal_access_tokens` (Sanctum); spatie + framework stock
-`regions`, `telecaller_region` — retired
+`regions`, `telecaller_region`: retired
 `client_types` (slug uniq, label, colour, has_specialization, is_active,
   sort_order) — what `persons.type` may hold; **ships empty**
 `persons` (name, type → a `client_types.slug`, no FK — the API publishes
-  it; mobile uniq+null, email, the six **address** lines all nullable,
-  pincode
+  it; mobile uniq+null, email, six nullable **address** lines, pincode
   idx — `client-address.md` — specialization, region_id, assigned_mr_id,
-  assigned_telecaller_id, is_active) — was `customers`, "clients" in
-  the panel
+  assigned_telecaller_id, is_active)
+`person_mobiles` (person_id cascade, mobile uniq)
 `products` (name uniq, box_qty — stock, admin-set — cost, is_active)
 `visit_products` / `call_log_products` (parent **cascade**, product_id
   **restrict**, box_qty, unit_cost — a snapshot) — unique parent+product

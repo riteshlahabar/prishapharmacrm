@@ -2,8 +2,11 @@
 
 namespace App\Core\Support\Sheet;
 
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -24,6 +27,7 @@ final class SpreadsheetFile
     /**
      * @param  array<int, string>  $headings
      * @param  iterable<int, array<int, mixed>>  $rows
+     * @param  list<int>  $textColumns  0-based columns Excel must keep as text
      */
     public static function download(
         string $filename,
@@ -31,6 +35,7 @@ final class SpreadsheetFile
         string $sheetTitle,
         array $headings,
         iterable $rows,
+        array $textColumns = [],
     ): BinaryFileResponse {
         $book = new Spreadsheet;
         $sheet = $book->getActiveSheet();
@@ -41,10 +46,19 @@ final class SpreadsheetFile
         $line = 2;
 
         foreach ($rows as $row) {
-            $sheet->fromArray(array_map(Cell::value(...), array_values($row)), null, "A{$line}");
+            $row = array_map(Cell::value(...), array_values($row));
+            $sheet->fromArray($row, null, "A{$line}");
+
+            // `fromArray` turns any run of digits into a number, which is how
+            // a mobile becomes 9.8E+09 and loses its leading zero.
+            foreach ($textColumns as $column) {
+                $sheet->setCellValueExplicit([$column + 1, $line], (string) ($row[$column] ?? ''), DataType::TYPE_STRING);
+            }
+
             $line++;
         }
 
+        self::formatAsText($sheet, $textColumns);
         self::style($sheet, count($headings), $line - 1);
 
         $path = tempnam(sys_get_temp_dir(), 'prisha_export_');
@@ -72,6 +86,20 @@ final class SpreadsheetFile
         $clean = trim(str_replace(['[', ']', ':', '*', '?', '/', '\\'], ' ', $title));
 
         return mb_substr($clean === '' ? 'Export' : $clean, 0, 31);
+    }
+
+    /**
+     * The whole column, not only the rows written: a template is filled in
+     * below its examples, and those cells must stay text as well.
+     *
+     * @param  list<int>  $columns
+     */
+    private static function formatAsText(Worksheet $sheet, array $columns): void
+    {
+        foreach ($columns as $column) {
+            $letter = Coordinate::stringFromColumnIndex($column + 1);
+            $sheet->getStyle("{$letter}:{$letter}")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
+        }
     }
 
     /** Header highlighted, header frozen, columns auto-sized, rows banded. */

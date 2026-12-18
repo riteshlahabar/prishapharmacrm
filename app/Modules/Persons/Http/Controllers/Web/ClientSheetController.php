@@ -48,7 +48,7 @@ class ClientSheetController extends Controller
         );
     }
 
-    /** The heading row and one example, in the format asked for. */
+    /** The heading row and the sample clients, in the format asked for. */
     public function template(Request $request): Response
     {
         return $this->exporter->template(SheetFormat::fromRequest($request->query('format')));

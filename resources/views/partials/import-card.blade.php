@@ -14,6 +14,9 @@
       $report       App\Core\Support\Sheet\ImportReport|null
       $backRoute    the list this import belongs to
       $keyColumn    the column a row is matched on, for the upsert note
+      $matchNote    optional: what happens to a row already on record, for a
+                    module that does not simply update it
+      $templateNote optional: what the template shows
       $keyNote      optional: one more sentence under that note, for a module
                     whose key column may be blank
 --}}
@@ -24,7 +27,11 @@
                 <h5>Import {{ $noun }}s</h5>
                 <span class="f-light">
                     Upload a <strong>.csv</strong>, <strong>.xlsx</strong> or <strong>.xls</strong> file —
+                    @isset($matchNote)
+                    {{ $matchNote }}
+                    @else
                     a row whose <strong>{{ $keyColumn }}</strong> is already on record is updated, the rest are added
+                    @endisset
                     @isset($keyNote)<br>{{ $keyNote }}@endisset
                 </span>
             </div>
@@ -65,7 +72,7 @@
 
                 <h6>Start from the template</h6>
                 <p class="f-light mb-2">
-                    It carries the headings and one filled-in example row.
+                    {{ $templateNote ?? 'It carries the headings and one filled-in example row.' }}
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach(App\Core\Support\Sheet\SheetFormat::cases() as $format)
@@ -114,12 +121,7 @@
         @if($report->isFatal())
             <div class="alert alert-danger" role="alert">{{ $report->fatalMessage() }}</div>
         @else
-            @include('partials.stat-chips', ['stats' => [
-                ['label' => 'Added', 'value' => $report->created(), 'colour' => 'success'],
-                ['label' => 'Updated', 'value' => $report->updated(), 'colour' => 'primary'],
-                ['label' => 'Unchanged', 'value' => $report->skipped(), 'colour' => 'secondary'],
-                ['label' => 'Failed', 'value' => $report->failedCount(), 'colour' => 'danger'],
-            ]])
+            @include('partials.stat-chips', ['stats' => $report->stats()])
         @endif
 
         @if($report->failures() !== [])

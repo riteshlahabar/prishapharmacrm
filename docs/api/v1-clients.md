@@ -9,10 +9,11 @@ What both apps write to the client book; what they read is
 | PATCH | `/persons/{id}` | mr **or** tc | Edit Client — one you own |
 
 ## POST /persons
-Whoever adds a client is one of its two assignees and may name the other.
+The caller is one assignee and may name the other.
 
 Body: `name` and `type` (an active `client_types.slug`); optionally `mobile`
-(unique if sent), `email`, `specialization` and the six address lines —
+(unique if sent), `other_mobiles` (`client-mobiles.md`), `email`,
+`specialization` and the six address lines —
 `address`, `area`, `landmark`, `city`, `state`, `pincode` (`digits:6`),
 `client-address.md` — plus **the counterpart, optional**:
 `assigned_mr_id` from the telecaller app,
@@ -26,7 +27,7 @@ Three fields are `prohibited`, so sending one is a 422 naming it:
 - `is_active` — a new client is active.
 
 `specialization` is kept only for a type flagged `has_specialization`.
-**201** with the full client, relations loaded.
+**201** with the full client.
 
 ## PATCH /persons/{id}
 Correcting a client **you are an assignee on** — the `mine=1` clamp, so

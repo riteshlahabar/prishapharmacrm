@@ -38,6 +38,7 @@ class ClientSheetExporter implements ClientSheetExporterInterface
             $format,
             array_values($columns),
             $this->rows($viewer, $filters, array_keys($columns)),
+            textColumns: ClientSheetColumns::textColumns(),
         );
     }
 
@@ -49,7 +50,8 @@ class ClientSheetExporter implements ClientSheetExporterInterface
             'clients_import_template',
             $format,
             ClientSheetColumns::templateHeadings(),
-            [ClientSheetColumns::templateExample($type)],
+            ClientSheetColumns::templateExamples($type),
+            textColumns: ClientSheetColumns::textColumns(),
         );
     }
 
@@ -82,10 +84,16 @@ class ClientSheetExporter implements ClientSheetExporterInterface
      */
     private function cells(Person $client): array
     {
+        $others = $client->otherNumbers();
+
         return [
             'name' => $client->name,
             'type' => $client->type,
             'mobile' => $client->mobile,
+            'mobile_2' => $others[0] ?? null,
+            'mobile_3' => $others[1] ?? null,
+            'mobile_4' => $others[2] ?? null,
+            'mobile_5' => $others[3] ?? null,
             'email' => $client->email,
             'address' => $client->address,
             'area' => $client->area,

@@ -27,11 +27,16 @@
 
                 @include('partials.import-card', [
                     'noun' => 'client',
-                    'keyColumn' => 'mobile',
-                    // The mobile is optional, so a row may not carry one — and
-                    // then there is nothing to match it on (import-export.md).
-                    'keyNote' => 'The mobile is optional. A row without one cannot be matched, '
-                        .'so it is added as a new client each time the file is imported.',
+                    'keyColumn' => 'name',
+                    // An import only ever adds (import-export.md).
+                    'matchNote' => 'a new name is added as a new client. A name already on record gains '
+                        .'only the numbers it does not have yet; if there are none, the row is skipped as a '
+                        .'duplicate. Nothing else on an existing client is ever changed.',
+                    'keyNote' => 'A client can have up to 5 numbers, in the columns Mobile to Mobile 5. '
+                        .'A number that belongs to another client, or a name shared by several clients, '
+                        .'is reported below for you to decide and nothing is saved for that row.',
+                    'templateNote' => 'It carries the headings and three sample clients, with one, three and '
+                        .'five mobile numbers. Delete the samples before you import your own list.',
                     'postRoute' => route('clients.import'),
                     'templateUrl' => fn (string $format) => route('clients.import.template', ['format' => $format]),
                     'backRoute' => route('clients.index'),

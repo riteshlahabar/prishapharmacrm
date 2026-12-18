@@ -3,6 +3,7 @@
 namespace App\Modules\Persons\Http\Requests;
 
 use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
+use App\Modules\Persons\Http\Requests\Concerns\ValidatesMobiles;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class StorePersonRequest extends FormRequest
 {
-    use BuildsAddress;
+    use BuildsAddress, ValidatesMobiles;
 
     public function authorize(): bool
     {
@@ -52,10 +53,7 @@ class StorePersonRequest extends FormRequest
             // to one client (docs/modules/persons.md). `nullable` stops the
             // chain on a blank field, so `unique` never runs against null and
             // an empty box is not a duplicate of another empty box.
-            'mobile' => [
-                'nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
-                Rule::unique('persons', 'mobile')->ignore($this->route('person')),
-            ],
+            ...$this->mobileRules($this->route('person')),
             'email' => ['nullable', 'string', 'email', 'max:255'],
             ...$this->addressRules(),
             'specialization' => ['nullable', 'string', 'max:150'],
@@ -76,8 +74,7 @@ class StorePersonRequest extends FormRequest
     {
         return [
             ...$this->addressMessages(),
-            'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
-            'mobile.unique' => 'A client with this mobile number already exists.',
+            ...$this->mobileMessages(),
             'type.exists' => 'The selected client type no longer exists.',
             'assigned_mr_id.exists' => 'The selected user is not an MR.',
             'assigned_telecaller_id.exists' => 'The selected telecaller is not a telecaller.',
@@ -93,6 +90,7 @@ class StorePersonRequest extends FormRequest
             // Blank stores as NULL, never '': the unique index reads two
             // empty strings as the same number and two NULLs as different.
             'mobile' => $this->filled('mobile') ? $this->string('mobile')->trim()->value() : null,
+            ...$this->otherMobilesPayload(),
             'email' => $this->filled('email') ? $this->string('email')->trim()->lower()->value() : null,
             ...$this->addressPayload(),
             'specialization' => $this->filled('specialization') ? $this->string('specialization')->trim()->value() : null,

@@ -34,6 +34,7 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
             $query->where(function (Builder $q) use ($like) {
                 $q->where('name', 'like', $like)
                     ->orWhere('mobile', 'like', $like)
+                    ->orWhereHas('otherMobiles', fn (Builder $m) => $m->where('mobile', 'like', $like))
                     ->orWhere('email', 'like', $like)
                     ->orWhere('area', 'like', $like)
                     ->orWhere('city', 'like', $like)
@@ -79,7 +80,7 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['clientType', 'assignedMr', 'assignedTelecaller'])
+            ->with(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])
             ->latest()
             ->paginate($perPage)
             ->withQueryString();
@@ -97,16 +98,39 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     public function streamMatching(array $filters = []): LazyCollection
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['clientType', 'assignedMr', 'assignedTelecaller'])
+            ->with(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])
             ->orderBy('name')
             ->lazy();
     }
 
-    /** One client by mobile — the import's "is this row already a client?". */
-    public function findByMobile(string $mobile): ?Person
+    /** Every client's name and numbers, and nothing else: the import's index. */
+    public function streamNumbers(): LazyCollection
     {
-        /** @var Person|null */
-        return $this->query()->where('mobile', trim($mobile))->first();
+        return $this->query()
+            ->select(['id', 'name', 'mobile'])
+            ->with('otherMobiles')
+            ->lazyById();
+    }
+
+    public function lockWithMobiles(int $id): Person
+    {
+        /** @var Person */
+        return $this->query()->with('otherMobiles')->lockForUpdate()->findOrFail($id);
+    }
+
+    public function replaceOtherMobiles(Person $person, array $mobiles): void
+    {
+        if ($person->otherMobiles()->pluck('mobile')->all() === $mobiles) {
+            return;
+        }
+
+        $person->otherMobiles()->delete();
+        $person->otherMobiles()->createMany(
+            array_map(fn (string $mobile) => ['mobile' => $mobile], $mobiles),
+        );
+        // The numbers are part of the client: whoever asks "what changed
+        // since?" by `updated_at` has to see this too.
+        $person->touch();
     }
 
     /** Delete Selected's rows — bound parameters, never interpolated. */

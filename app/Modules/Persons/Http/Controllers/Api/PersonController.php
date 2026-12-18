@@ -98,7 +98,7 @@ class PersonController extends Controller
         $person = $this->persons->createForApp($request->user(), $request->payload());
 
         return ApiResponse::success(
-            new PersonResource($person->load(['clientType', 'assignedMr', 'assignedTelecaller'])),
+            new PersonResource($person->load(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])),
             'Client added.',
             201,
         );
@@ -119,7 +119,7 @@ class PersonController extends Controller
         $updated = $this->persons->updateForApp($request->user(), $person, $request->payload());
 
         return ApiResponse::success(
-            new PersonResource($updated->load(['clientType', 'assignedMr', 'assignedTelecaller'])),
+            new PersonResource($updated->load(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])),
             'Client updated.',
         );
     }

@@ -31,10 +31,23 @@ interface PersonRepositoryInterface extends RepositoryInterface
     public function streamMatching(array $filters = []): LazyCollection;
 
     /**
-     * One client by mobile, which is unique — how the import decides whether
-     * a row is a new client or an update to one already on record.
+     * Every client's id, name and numbers, lazily: what the import compares
+     * its rows against, read once per file instead of once per row.
+     *
+     * @return LazyCollection<int, Person>
      */
-    public function findByMobile(string $mobile): ?Person;
+    public function streamNumbers(): LazyCollection;
+
+    /** One client with its numbers, locked until the transaction ends. */
+    public function lockWithMobiles(int $id): Person;
+
+    /**
+     * Make these the client's extra numbers, in this order. Writes nothing
+     * when they already are.
+     *
+     * @param  list<string>  $mobiles
+     */
+    public function replaceOtherMobiles(Person $person, array $mobiles): void;
 
     /**
      * The persons with these ids; ids not on record are simply absent.

@@ -110,7 +110,12 @@
                                             @endif
                                         </td>
                                         <td><span class="badge {{ $person->typeBadgeClass() }}">{{ $person->typeLabel() }}</span></td>
-                                        <td>{{ $person->mobile ?? '—' }}</td>
+                                        <td>
+                                            {{ $person->mobile ?? '—' }}
+                                            @foreach($person->otherNumbers() as $number)
+                                                <div class="f-light">{{ $number }}</div>
+                                            @endforeach
+                                        </td>
                                         <td>
                                             {{ $person->city ?? '—' }}
                                             @if($person->state || $person->pincode)

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A client: a doctor, a hospital, a medical store, or any other type an admin
@@ -67,6 +68,24 @@ class Person extends Model
     public function assignedTelecaller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_telecaller_id');
+    }
+
+    /** Up to four numbers beside the primary `mobile`, in the order entered. */
+    public function otherMobiles(): HasMany
+    {
+        return $this->hasMany(PersonMobile::class)->orderBy('id');
+    }
+
+    /** @return list<string> */
+    public function otherNumbers(): array
+    {
+        return $this->otherMobiles->pluck('mobile')->values()->all();
+    }
+
+    /** @return list<string> Every number, the primary first. */
+    public function allNumbers(): array
+    {
+        return array_values(array_filter([$this->mobile, ...$this->otherNumbers()]));
     }
 
     public function typeLabel(): string

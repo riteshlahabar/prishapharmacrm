@@ -46,6 +46,8 @@ class CallLogResource extends JsonResource
                 'name' => $c->person->name,
                 'type' => $c->person->type,
                 'mobile' => $c->person->mobile,
+                // As on PersonResource, so "Call again" offers them all.
+                'other_mobiles' => $c->person->otherNumbers(),
                 'city' => $c->person->city,
             ]),
         ];

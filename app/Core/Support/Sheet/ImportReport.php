@@ -13,6 +13,7 @@ namespace App\Core\Support\Sheet;
  *
  * Rows are counted but only the first MAX_LISTED failures are kept — a
  * mis-mapped file fails every row, and 5,000 identical messages help nobody.
+ * A module whose outcomes need other words supplies its own (`withStats`).
  */
 final class ImportReport
 {
@@ -22,7 +23,7 @@ final class ImportReport
 
     public const SKIPPED = 'skipped';
 
-    private const MAX_LISTED = 20;
+    private const MAX_LISTED = 200;
 
     /** @var array<string, int> */
     private array $counts = [self::CREATED => 0, self::UPDATED => 0, self::SKIPPED => 0];
@@ -33,6 +34,9 @@ final class ImportReport
     private int $failed = 0;
 
     private ?string $fatal = null;
+
+    /** @var list<array{label: string, value: int, colour: string}>|null */
+    private ?array $stats = null;
 
     /** One row handled: pass CREATED, UPDATED or SKIPPED. */
     public function counted(string $outcome): void
@@ -58,6 +62,29 @@ final class ImportReport
         $this->fatal = $message;
 
         return $this;
+    }
+
+    /** @param  list<array{label: string, value: int, colour: string}>  $stats */
+    public function withStats(array $stats): self
+    {
+        $this->stats = $stats;
+
+        return $this;
+    }
+
+    /**
+     * The figures the import screen shows, one chip each.
+     *
+     * @return list<array{label: string, value: int, colour: string}>
+     */
+    public function stats(): array
+    {
+        return $this->stats ?? [
+            ['label' => 'Added', 'value' => $this->created(), 'colour' => 'success'],
+            ['label' => 'Updated', 'value' => $this->updated(), 'colour' => 'primary'],
+            ['label' => 'Unchanged', 'value' => $this->skipped(), 'colour' => 'secondary'],
+            ['label' => 'Failed', 'value' => $this->failed, 'colour' => 'danger'],
+        ];
     }
 
     public function created(): int
@@ -114,8 +141,10 @@ final class ImportReport
             return $this->fatal;
         }
 
-        return "Import finished: {$this->created()} added, {$this->updated()} updated, "
-            ."{$this->skipped()} unchanged, {$this->failed} failed.";
+        return 'Import finished: '.implode(', ', array_map(
+            fn (array $stat) => $stat['value'].' '.mb_strtolower($stat['label']),
+            $this->stats(),
+        )).'.';
     }
 
     /** @return array<string, mixed> */
@@ -126,6 +155,7 @@ final class ImportReport
             'failures' => $this->failures,
             'failed' => $this->failed,
             'fatal' => $this->fatal,
+            'stats' => $this->stats,
         ];
     }
 
@@ -137,6 +167,7 @@ final class ImportReport
         $report->failures = (array) ($data['failures'] ?? []);
         $report->failed = (int) ($data['failed'] ?? 0);
         $report->fatal = $data['fatal'] ?? null;
+        $report->stats = $data['stats'] ?? null;
 
         return $report;
     }

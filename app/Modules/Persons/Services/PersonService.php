@@ -6,6 +6,7 @@ use App\Modules\ClientTypes\Services\Contracts\ClientTypeServiceInterface;
 use App\Modules\Persons\Exceptions\AppClientNotPermitted;
 use App\Modules\Persons\Models\Person;
 use App\Modules\Persons\Repositories\Contracts\PersonRepositoryInterface;
+use App\Modules\Persons\Services\Contracts\PersonMobileServiceInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
 use App\Modules\Users\Enums\UserRole;
@@ -13,6 +14,8 @@ use App\Modules\Users\Models\User;
 use App\Modules\Users\Services\Contracts\UserServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\LazyCollection;
 
@@ -26,6 +29,7 @@ class PersonService implements PersonServiceInterface
         // from an app follows the MR it is assigned to, and only the Users
         // module knows where an MR works (docs/conventions.md).
         private readonly UserServiceInterface $users,
+        private readonly PersonMobileServiceInterface $mobiles,
     ) {}
 
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator
@@ -144,8 +148,14 @@ class PersonService implements PersonServiceInterface
 
     public function create(array $data): Person
     {
-        /** @var Person */
-        return $this->persons->create($this->attributes($data));
+        $data = $this->mobiles->settle($data);
+
+        return DB::transaction(function () use ($data) {
+            /** @var Person $person */
+            $person = $this->persons->create($this->attributes($data));
+
+            return $this->mobiles->store($person, $data);
+        });
     }
 
     /**
@@ -201,6 +211,8 @@ class PersonService implements PersonServiceInterface
             return $person;
         }
 
+        $data = $this->mobiles->settle($data, $person);
+
         // A type change re-decides whether the row carries a specialization
         // at all, so it is settled against the type being saved rather than
         // the one on the record.
@@ -212,8 +224,7 @@ class PersonService implements PersonServiceInterface
                 : null;
         }
 
-        /** @var Person */
-        return $this->persons->update($person->id, $data);
+        return $this->save($person, $data, Arr::except($data, 'other_mobiles'));
     }
 
     /**
@@ -257,8 +268,21 @@ class PersonService implements PersonServiceInterface
 
     public function update(int|string $id, array $data): Person
     {
-        /** @var Person */
-        return $this->persons->update($id, $this->attributes($data));
+        $person = $this->find($id);
+        $data = $this->mobiles->settle($data, $person);
+
+        return $this->save($person, $data, $this->attributes($data));
+    }
+
+    /** The client's own columns and its extra numbers, together or not at all. */
+    private function save(Person $person, array $data, array $attributes): Person
+    {
+        return DB::transaction(function () use ($person, $data, $attributes) {
+            /** @var Person $saved */
+            $saved = $this->persons->update($person->id, $attributes);
+
+            return $this->mobiles->store($saved, $data);
+        });
     }
 
     public function delete(int|string $id): bool

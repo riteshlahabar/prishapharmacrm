@@ -28,7 +28,7 @@ class CallLogController extends Controller
         $call = $this->calls->logFor($request->user(), $request->payload());
 
         return ApiResponse::success(
-            new CallLogResource($call->load(['person', 'products.product'])),
+            new CallLogResource($call->load(['person.otherMobiles', 'products.product'])),
             'Call logged.',
             201,
         );
@@ -65,7 +65,7 @@ class CallLogController extends Controller
     {
         $call = $this->calls->updateFor($request->user(), $callLog, $request->payload());
 
-        return ApiResponse::success(new CallLogResource($call->load(['person', 'products.product'])), 'Call updated.');
+        return ApiResponse::success(new CallLogResource($call->load(['person.otherMobiles', 'products.product'])), 'Call updated.');
     }
 
     /** Clears a promised call-back without logging a new call. */
@@ -73,7 +73,7 @@ class CallLogController extends Controller
     {
         $call = $this->calls->completeFollowUp($request->user(), $callLog);
 
-        return ApiResponse::success(new CallLogResource($call->load(['person', 'products.product'])), 'Follow-up closed.');
+        return ApiResponse::success(new CallLogResource($call->load(['person.otherMobiles', 'products.product'])), 'Follow-up closed.');
     }
 
     /**
@@ -83,7 +83,7 @@ class CallLogController extends Controller
     private function page($paginator, string $message): JsonResponse
     {
         return ApiResponse::paginated(
-            $paginator->through(fn ($call) => (new CallLogResource($call->loadMissing('person')))->resolve()),
+            $paginator->through(fn ($call) => (new CallLogResource($call->loadMissing('person.otherMobiles')))->resolve()),
             $message,
         );
     }

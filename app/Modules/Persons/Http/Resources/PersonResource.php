@@ -40,6 +40,10 @@ class PersonResource extends JsonResource
             'type' => $p->type,
             'type_label' => $p->typeLabel(),
             'mobile' => $p->mobile,
+            // Up to four more numbers, as plain strings. `mobile` stays the
+            // primary, so a build that predates this key shows and dials
+            // what it always did.
+            'other_mobiles' => $p->otherNumbers(),
             'email' => $p->email,
             // The standard address, line by line, plus the joined form the
             // apps hand to a map. `address` stays the *first* line, which is

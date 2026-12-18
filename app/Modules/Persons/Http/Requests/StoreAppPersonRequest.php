@@ -3,6 +3,7 @@
 namespace App\Modules\Persons\Http\Requests;
 
 use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
+use App\Modules\Persons\Http\Requests\Concerns\ValidatesMobiles;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ use Illuminate\Validation\Rule;
  */
 class StoreAppPersonRequest extends FormRequest
 {
-    use BuildsAddress;
+    use BuildsAddress, ValidatesMobiles;
 
     public function authorize(): bool
     {
@@ -60,10 +61,7 @@ class StoreAppPersonRequest extends FormRequest
             // Optional, and unique when given: a rep adding a clinic they
             // walked past may not have the number yet, and the one number
             // they do have must not already be another client's.
-            'mobile' => [
-                'nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
-                Rule::unique('persons', 'mobile'),
-            ],
+            ...$this->mobileRules(),
             'email' => ['nullable', 'string', 'email', 'max:255'],
             // The standard address — the same six lines the panel writes, all
             // optional, so an older build of either app that only sends
@@ -101,8 +99,7 @@ class StoreAppPersonRequest extends FormRequest
     {
         return [
             ...$this->addressMessages(),
-            'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
-            'mobile.unique' => 'A client with this mobile number already exists.',
+            ...$this->mobileMessages(),
             'type.exists' => 'Choose a client type from the list.',
             'assigned_mr_id.exists' => 'The selected user is not an active MR.',
             'assigned_mr_id.prohibited' => 'You are the MR on a client you add.',
@@ -127,6 +124,7 @@ class StoreAppPersonRequest extends FormRequest
             // NULL, not '', when the rep left it empty — see the unique
             // index in the mobile-optional migration.
             'mobile' => $this->filled('mobile') ? $this->string('mobile')->trim()->value() : null,
+            ...$this->otherMobilesPayload(),
             'email' => $this->filled('email') ? $this->string('email')->trim()->lower()->value() : null,
             ...$this->addressPayload(),
             'specialization' => $this->filled('specialization')

@@ -39,8 +39,8 @@ use `findForUser`; denial is a 404.
 **ownership** — anyone else's client is a 404 (`api/v1-clients.md`).
 
 `mobile` is **optional but unique**: a unique index on a nullable column, so
-NULLs never collide and blank stores NULL. Files upsert on it — no mobile, no
-key, so that row is added; the export obeys the list filters —
+NULLs never collide and blank stores NULL. Up to four more numbers sit in
+`person_mobiles`, and an import only adds: **`client-mobiles.md`**. Files:
 `import-export.md`.
 
 ## Next

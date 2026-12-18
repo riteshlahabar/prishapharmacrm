@@ -3,6 +3,7 @@
 namespace App\Modules\Persons\Http\Requests;
 
 use App\Modules\Persons\Http\Requests\Concerns\BuildsAddress;
+use App\Modules\Persons\Http\Requests\Concerns\ValidatesMobiles;
 use App\Modules\Users\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ use Illuminate\Validation\Rule;
  */
 class UpdateAppPersonRequest extends FormRequest
 {
-    use BuildsAddress;
+    use BuildsAddress, ValidatesMobiles;
 
     public function authorize(): bool
     {
@@ -65,10 +66,7 @@ class UpdateAppPersonRequest extends FormRequest
             // it empty clears it the way the email clears. Still unique
             // ignoring this client, so re-saving an untouched form is not a
             // 422 against the row being edited.
-            'mobile' => [
-                'sometimes', 'nullable', 'string', 'max:20', 'regex:/^[0-9+\- ]{7,20}$/',
-                Rule::unique('persons', 'mobile')->ignore($person),
-            ],
+            ...$this->mobileRules($person, partial: true),
             'email' => ['sometimes', 'nullable', 'string', 'email', 'max:255'],
             // `sometimes` on every address line: an app may correct the
             // pincode alone and leave the rest of the address where it is.
@@ -101,8 +99,7 @@ class UpdateAppPersonRequest extends FormRequest
     {
         return [
             ...$this->addressMessages(),
-            'mobile.regex' => 'The mobile number may contain digits, spaces, + and - only.',
-            'mobile.unique' => 'A client with this mobile number already exists.',
+            ...$this->mobileMessages(),
             'type.exists' => 'Choose a client type from the list.',
             'assigned_mr_id.exists' => 'The selected user is not an active MR.',
             'assigned_mr_id.prohibited' => 'You cannot move your own client to another MR.',
@@ -122,7 +119,7 @@ class UpdateAppPersonRequest extends FormRequest
      */
     public function payload(): array
     {
-        $data = [];
+        $data = $this->otherMobilesPayload();
 
         $fields = ['name', 'type', 'mobile', 'email', ...self::ADDRESS_FIELDS, 'specialization'];
 

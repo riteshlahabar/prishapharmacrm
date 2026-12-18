@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Persons\Http\Controllers\Api\PersonController;
+use App\Modules\Persons\Http\Controllers\Api\PersonSyncStateController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,12 +14,15 @@ use Illuminate\Support\Facades\Route;
 |
 | GET   persons           the territory list — the telecaller's call queue
 | GET   persons?mine=1    My Clients: the rows this caller is an assignee on
+| GET   persons/sync-state  a version that moves when that list does
 | POST  persons           Add Client; the caller's own side comes from the token
 | PATCH persons/{id}      Edit Client; only one the caller is an assignee on
 */
 
 Route::middleware(['api.auth', 'abilities:role:mr,role:telecaller'])->group(function () {
     Route::get('persons', [PersonController::class, 'index'])->name('api.v1.persons.index');
+    // Before any `persons/{person}` route, so the literal segment wins.
+    Route::get('persons/sync-state', PersonSyncStateController::class)->name('api.v1.persons.sync-state');
 Route::post('persons', [PersonController::class, 'store'])->name('api.v1.persons.store');
 // Correcting a client the caller owns. Assignee-only server-side, which
 // is PersonService::updateForApp — not the panel's `persons.update`.

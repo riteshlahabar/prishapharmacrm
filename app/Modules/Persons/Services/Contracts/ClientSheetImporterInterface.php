@@ -10,7 +10,7 @@ use App\Core\Support\Sheet\SheetFormat;
  *
  * The contract is deliberately one method: a controller hands over a path and
  * a format and gets back what happened, row by row. Everything else — the
- * column vocabulary, the per-field rules, upsert by mobile — belongs to the
+ * column vocabulary, the per-field rules, what is a duplicate — belongs to the
  * implementation (`ClientSheetImporter`, on `Core\Support\Sheet\RowImporter`).
  */
 interface ClientSheetImporterInterface

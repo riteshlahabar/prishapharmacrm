@@ -48,7 +48,7 @@
                         <div class="table-responsive">
                             <table class="table table-bordernone">
                                 <tbody>
-                                    <tr><th class="w-25">Mobile</th><td>{{ $person->mobile ?? '—' }}</td></tr>
+                                    <tr><th class="w-25">Mobile</th><td>{{ implode(', ', $person->allNumbers()) ?: '—' }}</td></tr>
                                     <tr><th>Email</th><td>{{ $person->email ?? '—' }}</td></tr>
                                     @if($person->hasSpecialization())
                                     <tr><th>Specialization</th><td>{{ $person->specialization ?? '—' }}</td></tr>

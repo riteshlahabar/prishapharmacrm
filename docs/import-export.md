@@ -19,10 +19,9 @@ a telecaller default — a file leaves the panel's audit trail.
 - **The file is the screen.** An export posts the list's own filters and goes
   through the same `*ForUser` clamp, so it cannot hold a row the viewer was
   not shown. Filters are read once per module (`Support/*Filters`).
-- **Upsert key**: clients by **mobile**, products by **name** — both unique,
-  so re-importing corrects instead of duplicating. A client's mobile is
-  optional, and no mobile is no key: that row is added every import.
-- **A file states a row**: a blank cell, or a column left out, clears it.
+- **Clients are only ever added to**, matched by **name**, never overwritten:
+  `client-mobiles.md`. Products upsert by **name**, and there a blank cell,
+  or a column left out, clears the field.
 - A bad row fails **alone**, with its line number and the field message the
   form would give. Unchanged rows report as "unchanged".
 - An exported file re-imports: unknown headings ("Added On") are ignored,

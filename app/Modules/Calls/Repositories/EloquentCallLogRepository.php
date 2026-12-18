@@ -72,7 +72,9 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
         if (($search = trim((string) ($filters['search'] ?? ''))) !== '') {
             $like = "%{$search}%";
             $query->where(function (Builder $q) use ($like) {
-                $q->whereHas('person', fn (Builder $p) => $p->where('name', 'like', $like)->orWhere('mobile', 'like', $like))
+                $q->whereHas('person', fn (Builder $p) => $p->where('name', 'like', $like)
+                    ->orWhere('mobile', 'like', $like)
+                    ->orWhereHas('otherMobiles', fn (Builder $m) => $m->where('mobile', 'like', $like)))
                     ->orWhereHas('telecaller', fn (Builder $t) => $t->where('name', 'like', $like))
                     ->orWhere('notes', 'like', $like);
             });
@@ -84,7 +86,7 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
     public function paginateWithRelations(int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['telecaller', 'person', 'products.product'])
+            ->with(['telecaller', 'person.otherMobiles', 'products.product'])
             ->orderByDesc('called_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -102,7 +104,7 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
     public function streamMatching(array $filters = []): LazyCollection
     {
         return $this->applyFilters($this->query(), $filters)
-            ->with(['telecaller', 'person', 'products.product'])
+            ->with(['telecaller', 'person.otherMobiles', 'products.product'])
             ->orderByDesc('called_at')
             ->orderByDesc('id')
             ->lazy();
@@ -276,7 +278,7 @@ class EloquentCallLogRepository extends EloquentRepository implements CallLogRep
             'follow_up' => true,
             'follow_up_due' => $dueOnly,
         ])
-            ->with(['person', 'products.product'])
+            ->with(['person.otherMobiles', 'products.product'])
             ->orderBy('follow_up_at')
             ->paginate($perPage)
             ->withQueryString();
