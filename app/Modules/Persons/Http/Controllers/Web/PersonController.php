@@ -4,8 +4,10 @@ namespace App\Modules\Persons\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Modules\ClientTypes\Services\Contracts\ClientTypeServiceInterface;
+use App\Modules\Persons\Http\Requests\BulkAssignPersonRequest;
 use App\Modules\Persons\Http\Requests\BulkDestroyPersonRequest;
 use App\Modules\Persons\Http\Requests\StorePersonRequest;
+use App\Modules\Persons\Services\Contracts\PersonBulkAssignerInterface;
 use App\Modules\Persons\Services\Contracts\PersonBulkDeleterInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
 use App\Modules\Persons\Support\IndianStates;
@@ -14,6 +16,7 @@ use App\Modules\Users\Enums\UserRole;
 use App\Modules\Users\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -131,6 +134,16 @@ class PersonController extends Controller
         }
 
         return $redirect;
+    }
+
+    /** Assign: the ticked clients go to the chosen MR, telecaller or both. */
+    public function bulkAssign(BulkAssignPersonRequest $request, PersonBulkAssignerInterface $assigner): RedirectResponse
+    {
+        $assigned = $assigner->assign($request->ids(), $request->mrId(), $request->telecallerId());
+
+        // Back to the same filters and page the admin was looking at.
+        return redirect()->to(url()->previous(route('clients.index')))
+            ->with('success', $assigned.' '.Str::plural('client', $assigned).' assigned.');
     }
 
     public function toggle(int|string $person): RedirectResponse

@@ -143,6 +143,22 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
         return $this->query()->whereKey($ids)->get();
     }
 
+    /**
+     * The builder's `update` also moves `updated_at`. The rows are counted
+     * first, and locked, because MySQL reports only the rows whose values
+     * changed: a client that already had this MR would go uncounted.
+     */
+    public function updateMany(array $ids, array $attributes): int
+    {
+        $found = $this->query()->whereKey($ids)->lockForUpdate()->pluck('id');
+
+        if ($found->isNotEmpty()) {
+            $this->query()->whereKey($found->all())->update($attributes);
+        }
+
+        return $found->count();
+    }
+
     /** How many rows match, without pulling a page of them. */
     public function countMatching(array $filters): int
     {

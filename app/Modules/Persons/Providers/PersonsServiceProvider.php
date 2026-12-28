@@ -13,10 +13,12 @@ use App\Modules\Persons\Services\ClientSheetExporter;
 use App\Modules\Persons\Services\ClientSheetImporter;
 use App\Modules\Persons\Services\Contracts\ClientSheetExporterInterface;
 use App\Modules\Persons\Services\Contracts\ClientSheetImporterInterface;
+use App\Modules\Persons\Services\Contracts\PersonBulkAssignerInterface;
 use App\Modules\Persons\Services\Contracts\PersonBulkDeleterInterface;
 use App\Modules\Persons\Services\Contracts\PersonMobileServiceInterface;
 use App\Modules\Persons\Services\Contracts\PersonServiceInterface;
 use App\Modules\Persons\Services\Contracts\PersonSyncStateInterface;
+use App\Modules\Persons\Services\PersonBulkAssigner;
 use App\Modules\Persons\Services\PersonBulkDeleter;
 use App\Modules\Persons\Services\PersonMobileService;
 use App\Modules\Persons\Services\PersonService;
@@ -39,6 +41,7 @@ class PersonsServiceProvider extends ModuleServiceProvider
             PersonServiceInterface::class => PersonService::class,
             PersonMobileServiceInterface::class => PersonMobileService::class,
             PersonBulkDeleterInterface::class => PersonBulkDeleter::class,
+            PersonBulkAssignerInterface::class => PersonBulkAssigner::class,
             PersonSyncRepositoryInterface::class => EloquentPersonSyncRepository::class,
             PersonSyncStateInterface::class => PersonSyncState::class,
             // Import and export are their own contracts, not more methods on

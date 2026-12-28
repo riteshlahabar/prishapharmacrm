@@ -5,6 +5,9 @@
     Delete Selected sits beside Reset but submits the separate bulk-delete
     form (`form="clients-bulk-delete"`) — forms cannot nest, so the button
     and the row checkboxes point at it by id.
+
+    Assign only opens its modal (partials/bulk-assign-modal): a plain
+    `type="button"`, so it can submit neither this form nor the delete one.
 --}}
 <form class="filter-bar" method="GET" action="{{ route('clients.index') }}">
     {{-- Keep the rows-per-page choice across a filter change; Reset clears it. --}}
@@ -75,10 +78,16 @@
                     <i data-feather="search"></i> Filter
                 </button>
                 <a class="btn btn-light" href="{{ route('clients.index') }}">Reset</a>
+                @can('persons.update')
+                <button class="btn btn-primary js-needs-clients" type="button" id="bulk-assign-btn"
+                        data-bs-toggle="modal" data-bs-target="#bulk-assign-modal" disabled>
+                    <i data-feather="user-check"></i> Assign (<span class="js-client-count">0</span>)
+                </button>
+                @endcan
                 @can('persons.delete')
-                <button class="btn btn-danger" type="submit" form="clients-bulk-delete"
+                <button class="btn btn-danger js-needs-clients" type="submit" form="clients-bulk-delete"
                         id="bulk-delete-btn" disabled>
-                    <i data-feather="trash-2"></i> Delete Selected (<span id="bulk-delete-count">0</span>)
+                    <i data-feather="trash-2"></i> Delete Selected (<span class="js-client-count">0</span>)
                 </button>
                 @endcan
             </div>

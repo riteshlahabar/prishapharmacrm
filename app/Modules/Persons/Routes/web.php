@@ -48,6 +48,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('clients/bulk', [PersonController::class, 'bulkDestroy'])
         ->middleware('permission:persons.delete')->name('clients.bulk-destroy');
 
+    // Assign: the same permission as assigning on one client's edit form.
+    Route::patch('clients/bulk-assign', [PersonController::class, 'bulkAssign'])
+        ->middleware('permission:persons.update')->name('clients.bulk-assign');
+
     Route::resource('clients', PersonController::class)
         ->parameters(['clients' => 'person'])
         ->middlewareFor(['index', 'show'], 'permission:persons.view')

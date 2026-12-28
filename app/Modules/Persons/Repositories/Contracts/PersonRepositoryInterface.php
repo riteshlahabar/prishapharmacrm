@@ -57,6 +57,16 @@ interface PersonRepositoryInterface extends RepositoryInterface
      */
     public function findMany(array $ids): Collection;
 
+    /**
+     * Write the same attributes on every one of these persons, in one query;
+     * ids not on record are skipped. Call it inside a transaction.
+     *
+     * @param  list<int>  $ids
+     * @param  array<string, mixed>  $attributes
+     * @return int How many of the ids are on record.
+     */
+    public function updateMany(array $ids, array $attributes): int;
+
     /** How many persons sit in each of these regions, keyed by region id. */
     /** How many rows match, without pulling a page of them. */
     public function countMatching(array $filters): int;

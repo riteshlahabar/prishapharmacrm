@@ -8,6 +8,11 @@
 
 @section('title', 'Clients')
 
+@php
+    // A refused Assign comes back with its clients still ticked.
+    $tickedIds = $errors->bulkAssign->any() ? (array) old('ids') : [];
+@endphp
+
 @section('content')
 <div class="page-body">
     <div class="container-fluid">
@@ -76,12 +81,12 @@
                             <table class="table table-hover table-striped align-middle">
                                 <thead>
                                     <tr>
-                                        @can('persons.delete')
+                                        @canany(['persons.update', 'persons.delete'])
                                         <th style="width: 1%">
                                             <input class="form-check-input" id="select-all-clients" type="checkbox"
                                                    title="Select all on this page" aria-label="Select all clients on this page">
                                         </th>
-                                        @endcan
+                                        @endcanany
                                         <th>Name</th>
                                         <th>Type</th>
                                         <th>Mobile</th>
@@ -96,13 +101,14 @@
                                 <tbody>
                                     @forelse($clients as $person)
                                     <tr>
-                                        @can('persons.delete')
+                                        @canany(['persons.update', 'persons.delete'])
                                         <td>
                                             <input class="form-check-input js-client-check" type="checkbox" name="ids[]"
                                                    value="{{ $person->id }}" form="clients-bulk-delete"
-                                                   aria-label="Select {{ $person->name }}">
+                                                   aria-label="Select {{ $person->name }}"
+                                                   @checked(in_array($person->id, $tickedIds))>
                                         </td>
-                                        @endcan
+                                        @endcanany
                                         <td>
                                             <a class="fw-bold" href="{{ route('clients.show', $person->id) }}">{{ $person->name }}</a>
                                             @if($person->specialization)
@@ -166,7 +172,7 @@
                                         </td>
                                     </tr>
                                     @empty
-                                    <tr><td class="text-center py-4" colspan="{{ auth()->user()->can('persons.delete') ? 9 : 8 }}">No clients match these filters.</td></tr>
+                                    <tr><td class="text-center py-4" colspan="{{ auth()->user()->canAny(['persons.update', 'persons.delete']) ? 9 : 8 }}">No clients match these filters.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -179,11 +185,21 @@
         </div>
 
     </div>
+
+    @can('persons.update')
+    @include('persons::partials.bulk-assign-modal')
+    @endcan
 </div>
 @endsection
 
-@can('persons.delete')
 @section('scripts')
+    @canany(['persons.update', 'persons.delete'])
+    @include('persons::partials.selection-script')
+    @endcanany
+    @can('persons.update')
+    @include('persons::partials.bulk-assign-script')
+    @endcan
+    @can('persons.delete')
     @include('persons::partials.bulk-delete-script')
+    @endcan
 @endsection
-@endcan
