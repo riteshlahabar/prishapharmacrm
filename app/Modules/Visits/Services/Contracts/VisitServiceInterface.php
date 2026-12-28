@@ -65,6 +65,21 @@ interface VisitServiceInterface
     public function perMrSummaryForUser(User $user, array $filters = []): array;
 
     /**
+     * Sale per rep, clamped to this viewer: `mr_id => amount`.
+     *
+     * @return array<int, float>
+     */
+    public function salesByMrForUser(User $user, array $filters = []): array;
+
+    /**
+     * Every matching visit in the order it was made, clamped to this viewer
+     * and unpaged — for a range that is already narrow, like one rep's day.
+     *
+     * @return Collection<int, Visit>
+     */
+    public function inTimeOrderForUser(User $user, array $filters = []): Collection;
+
+    /**
      * Visits per region, clamped to this viewer: `region_id => count`.
      *
      * @return array<int, int>

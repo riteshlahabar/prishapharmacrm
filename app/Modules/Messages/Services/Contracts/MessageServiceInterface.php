@@ -64,4 +64,12 @@ interface MessageServiceInterface
      * @return array<int, int>
      */
     public function sentCountsForUser(User $user, array $filters = []): array;
+
+    /**
+     * What was sent, oldest first and unpaged, clamped like the counts: a
+     * non-admin gets only messages they sent themselves.
+     *
+     * @return Collection<int, Message>
+     */
+    public function sentInOrderForUser(User $user, array $filters = []): Collection;
 }

@@ -165,11 +165,23 @@ class MessageService implements MessageServiceInterface
      */
     public function sentCountsForUser(User $user, array $filters = []): array
     {
+        return $this->messages->sentCountsByUser($this->clampToSent($user, $filters));
+    }
+
+    /** Messages sent, oldest first, clamped the same way as the counts. */
+    public function sentInOrderForUser(User $user, array $filters = []): Collection
+    {
+        return $this->messages->inSentOrder($this->clampToSent($user, $filters));
+    }
+
+    /** The sender's half only: a non-admin sees what they sent themselves. */
+    private function clampToSent(User $user, array $filters): array
+    {
         if (! $user->isAdmin()) {
             $filters['from_user_id'] = $user->id;
         }
 
-        return $this->messages->sentCountsByUser($filters);
+        return $filters;
     }
 
     /** A message has two owners: a non-admin sees their own, either way round. */

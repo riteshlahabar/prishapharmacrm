@@ -148,6 +148,39 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
     }
 
     /**
+     * `summary()['sales_amount']` split per rep: the same join, grouped.
+     *
+     * @return array<int, float>
+     */
+    public function salesByMr(array $filters): array
+    {
+        return $this->applyFilters($this->query(), $filters)
+            ->join('visit_products as vp', 'vp.visit_id', '=', 'visits.id')
+            ->groupBy('visits.mr_id')
+            ->selectRaw('visits.mr_id as mr_id, sum(vp.box_qty * vp.unit_cost) as total')
+            ->pluck('total', 'mr_id')
+            ->map(floatval(...))
+            ->all();
+    }
+
+    /**
+     * By the clock the rep stated. A visit with no in-time goes last rather
+     * than first, which is where the engines would sort a null.
+     *
+     * @return Collection<int, Visit>
+     */
+    public function inTimeOrder(array $filters): Collection
+    {
+        return $this->applyFilters($this->query(), $filters)
+            ->with(['person', 'products.product'])
+            ->orderBy('visit_date')
+            ->orderByRaw('in_time is null')
+            ->orderBy('in_time')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
      * Visits per region, `region_id => count`, read through the person the
      * visit was on — a visit has no region of its own.
      *

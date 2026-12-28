@@ -3,7 +3,7 @@
 namespace App\Modules\Reports\Support;
 
 /**
- * The five reports in one place: slug, title, and the columns each one shows.
+ * Every report in one place: slug, title, and the columns each one shows.
  *
  * The column list drives the table head, the sort links **and** the CSV, so a
  * screen and its download cannot drift apart — a report whose export is
@@ -16,13 +16,29 @@ namespace App\Modules\Reports\Support;
 final class ReportDefinition
 {
     /**
-     * Each column: `key => [label, numeric?, suffix?]`.
+     * Each column: `key => [label, numeric?, suffix?, money?]`.
      *
      * @return array<string, array{title: string, blurb: string, columns: array<string, array<string, mixed>>}>
      */
     public static function all(): array
     {
         return [
+            // One person's day, or everyone's totals for it. These columns
+            // are the everyone list; a person's day renders from its own
+            // template and has its own sheet (DailyActivityController).
+            'daily-activity' => [
+                'title' => 'Daily activity',
+                'blurb' => 'One MR or telecaller, one day: every visit or call, with products and sale.',
+                'columns' => [
+                    'name' => ['label' => 'Name'],
+                    'role' => ['label' => 'Role'],
+                    'visits' => ['label' => 'Visits', 'numeric' => true],
+                    'calls' => ['label' => 'Calls', 'numeric' => true],
+                    'clients' => ['label' => 'Clients', 'numeric' => true],
+                    'converted' => ['label' => 'Converted', 'numeric' => true],
+                    'sale' => ['label' => 'Sale', 'numeric' => true, 'money' => true],
+                ],
+            ],
             'mr' => [
                 'title' => 'MR performance',
                 'blurb' => 'Presence, visits and coverage per rep for the period.',

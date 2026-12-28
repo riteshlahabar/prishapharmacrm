@@ -10,6 +10,7 @@ Paths: `app/Modules/Messages/` · Tables: `messages`
 | MR inbox list | `Http/Controllers/Api/MessageController.php::index` | ✅ |
 | unread count (polling) | `…::unreadCount` | ✅ |
 | mark read | `…::markRead`, `…::markAllRead` | ✅ |
+| sent, oldest first (daily report) | `…::sentInOrderForUser` | ✅ |
 | admin message log + detail | `Http/Controllers/Web/MessageController.php` | ✅ |
 
 ## Notes

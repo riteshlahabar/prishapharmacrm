@@ -180,6 +180,7 @@
                     </a>
                     <ul class="sidebar-submenu">
                         <li><a href="{{ route('reports.index') }}">All Reports</a></li>
+                        <li><a href="{{ route('reports.daily-activity') }}">Daily Activity</a></li>
                         <li><a href="{{ route('reports.show', 'mr') }}">MRs</a></li>
                         <li><a href="{{ route('reports.show', 'telecaller') }}">Telecallers</a></li>
                         <li><a href="{{ route('reports.show', 'coverage') }}">Coverage Gaps</a></li>

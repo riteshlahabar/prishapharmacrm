@@ -8,6 +8,7 @@ Paths: `app/Modules/Calls/` · Tables: `call_logs`, `call_log_products`
 | log a call (status + notes) | `Services/CallLogService.php::logFor` | ✅ |
 | policy (caller-owned rows) | `Policies/CallLogPolicy.php` | ✅ |
 | daily trend for the chart | `Repositories/EloquentCallLogRepository.php` | ✅ |
+| sale per telecaller | `Repositories/EloquentCallSalesRepository.php` | ✅ |
 | region-scoped person queue | `Persons` API + `lastCallsFor` | ✅ |
 | follow-up list | `Http/Controllers/Api/CallLogController.php` | ✅ |
 | admin call report + detail | `Http/Controllers/Web/CallLogController.php` | ✅ |
@@ -38,4 +39,4 @@ Export is clamped the same way and carries notes **whole**, which the
 40-character cell cannot; no import — `import-export.md`.
 
 ## Next
-Done. `CallLogPolicy::update` stays owner-only — an admin reads, not writes.
+Done.

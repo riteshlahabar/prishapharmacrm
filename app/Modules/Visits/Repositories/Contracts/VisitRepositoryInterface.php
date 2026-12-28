@@ -35,6 +35,22 @@ interface VisitRepositoryInterface extends RepositoryInterface
     public function perMrSummary(array $filters): array;
 
     /**
+     * Sale per rep, `mr_id => amount` — the `sales_amount` of `summary()`,
+     * split by who made the visit. A rep who sold nothing is absent.
+     *
+     * @return array<int, float>
+     */
+    public function salesByMr(array $filters): array;
+
+    /**
+     * Every matching visit in the order it was made, relations loaded, with
+     * no page size.
+     *
+     * @return Collection<int, Visit>
+     */
+    public function inTimeOrder(array $filters): Collection;
+
+    /**
      * Visits per region, `region_id => count`, via the visited person.
      *
      * @return array<int, int>

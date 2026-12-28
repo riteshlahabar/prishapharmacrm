@@ -6,7 +6,9 @@ use App\Core\Providers\ModuleServiceProvider;
 use App\Modules\Calls\Models\CallLog;
 use App\Modules\Calls\Policies\CallLogPolicy;
 use App\Modules\Calls\Repositories\Contracts\CallLogRepositoryInterface;
+use App\Modules\Calls\Repositories\Contracts\CallSalesRepositoryInterface;
 use App\Modules\Calls\Repositories\EloquentCallLogRepository;
+use App\Modules\Calls\Repositories\EloquentCallSalesRepository;
 use App\Modules\Calls\Services\CallLogService;
 use App\Modules\Calls\Services\CallSheetExporter;
 use App\Modules\Calls\Services\Contracts\CallLogServiceInterface;
@@ -26,6 +28,7 @@ class CallsServiceProvider extends ModuleServiceProvider
     {
         return [
             CallLogRepositoryInterface::class => EloquentCallLogRepository::class,
+            CallSalesRepositoryInterface::class => EloquentCallSalesRepository::class,
             CallLogServiceInterface::class => CallLogService::class,
             // Export only, and its own contract: the apps depend on the
             // service above to log a call and must not inherit a dependency

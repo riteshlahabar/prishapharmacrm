@@ -242,6 +242,18 @@ class VisitService implements VisitServiceInterface
         return $this->visits->perMrSummary($this->clampToTerritory($user, $filters));
     }
 
+    /** Sale per rep, clamped to this viewer. */
+    public function salesByMrForUser(User $user, array $filters = []): array
+    {
+        return $this->visits->salesByMr($this->clampToTerritory($user, $filters));
+    }
+
+    /** Visits in the order they were made, clamped to this viewer. */
+    public function inTimeOrderForUser(User $user, array $filters = []): Collection
+    {
+        return $this->visits->inTimeOrder($this->clampToTerritory($user, $filters));
+    }
+
     /** Visits per region, clamped to this viewer. */
     public function countsByRegionForUser(User $user, array $filters = []): array
     {

@@ -10,7 +10,7 @@ Paths: `app/Modules/Visits/` · Tables: `visits`, `visit_products`
 | admin report + detail | `Http/Controllers/Web/VisitController.php` |✅|
 | app endpoints | `Http/Controllers/Api/VisitController.php` |✅|
 | policy (scope, amend) | `Policies/VisitPolicy.php` |✅|
-| trend, per-rep counts | `Repositories/EloquentVisitRepository.php` |✅|
+| trend, per-rep sums, a day | `Repositories/EloquentVisitRepository.php` |✅|
 | product lines, custom | `Services/VisitProductLines.php` |✅|
 | shopfront photo | `Services/VisitPhotoStore.php` |✅|
 | address from lat/lng | `Services/VisitAddressResolver.php` |✅|
@@ -25,9 +25,8 @@ Product lines are priced via the **Products contract**, so the cost is
 snapshotted, not joined. Posting replaces the set. A line may instead be a
 rep-typed one-off (name + amount) — `visit-custom-lines.md`.
 
-Scoping lives in the service: , ,
-. Out of scope reads **404**, not 403 — that would confirm it
-exists. The rule is in , so panel and API cannot drift.
+Scoping lives in the service. Out of scope reads **404**, not 403 — that
+would confirm it exists. The rule is `VisitPolicy`'s, for panel and API.
 
 ## Photo · map — `visit-photos.md`
 Private disk via `VisitPhotoController`, same scope; the detail page draws a

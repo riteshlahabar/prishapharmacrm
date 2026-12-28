@@ -8,6 +8,7 @@ use App\Modules\Messages\Repositories\Contracts\MessageRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * Every `messages` query in the application lives here.
@@ -108,6 +109,16 @@ class EloquentMessageRepository extends EloquentRepository implements MessageRep
             ->pluck('total', 'from_user_id')
             ->map(intval(...))
             ->all();
+    }
+
+    /** @return Collection<int, Message> */
+    public function inSentOrder(array $filters = []): Collection
+    {
+        return $this->applyFilters($this->query(), $filters)
+            ->with(['recipient', 'person'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
     }
 
     public function markRead(int $recipientId, ?int $messageId = null): int

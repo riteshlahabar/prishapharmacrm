@@ -5,6 +5,7 @@ namespace App\Modules\Calls\Services;
 use App\Modules\Calls\Enums\CallStatus;
 use App\Modules\Calls\Models\CallLog;
 use App\Modules\Calls\Repositories\Contracts\CallLogRepositoryInterface;
+use App\Modules\Calls\Repositories\Contracts\CallSalesRepositoryInterface;
 use App\Modules\Calls\Services\Contracts\CallLogServiceInterface;
 use App\Modules\Products\Services\Contracts\ProductServiceInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
@@ -33,6 +34,7 @@ class CallLogService implements CallLogServiceInterface
         // Through the contract: this module stores what was discussed, the
         // Products module decides what a box costs.
         private readonly ProductServiceInterface $products,
+        private readonly CallSalesRepositoryInterface $sales,
     ) {}
 
     public function logFor(User $telecaller, array $data): CallLog
@@ -211,6 +213,12 @@ class CallLogService implements CallLogServiceInterface
     public function perTelecallerSummaryForUser(User $user, array $filters = []): array
     {
         return $this->calls->perTelecallerSummary($this->clampToOwn($user, $filters));
+    }
+
+    /** Sale per telecaller, clamped as above. */
+    public function salesByTelecallerForUser(User $user, array $filters = []): array
+    {
+        return $this->sales->byTelecaller($this->clampToOwn($user, $filters));
     }
 
     /** Per-telecaller status mix, clamped as above. */

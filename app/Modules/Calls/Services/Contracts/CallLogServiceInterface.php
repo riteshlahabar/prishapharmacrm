@@ -70,6 +70,13 @@ interface CallLogServiceInterface
     public function perTelecallerSummaryForUser(User $user, array $filters = []): array;
 
     /**
+     * Sale per telecaller, clamped as above: `telecaller_id => amount`.
+     *
+     * @return array<int, float>
+     */
+    public function salesByTelecallerForUser(User $user, array $filters = []): array;
+
+    /**
      * Per-telecaller status mix, clamped as above.
      *
      * @return array<int, array<string, int>>

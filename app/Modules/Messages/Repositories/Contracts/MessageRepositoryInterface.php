@@ -3,7 +3,9 @@
 namespace App\Modules\Messages\Repositories\Contracts;
 
 use App\Core\Contracts\RepositoryInterface;
+use App\Modules\Messages\Models\Message;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * Persistence for messages.
@@ -28,6 +30,13 @@ interface MessageRepositoryInterface extends RepositoryInterface
      * @return array<int, int>
      */
     public function sentCountsByUser(array $filters = []): array;
+
+    /**
+     * Every matching message, oldest first, relations loaded, unpaged.
+     *
+     * @return Collection<int, Message>
+     */
+    public function inSentOrder(array $filters = []): Collection;
 
     public function markRead(int $recipientId, ?int $messageId = null): int;
 }

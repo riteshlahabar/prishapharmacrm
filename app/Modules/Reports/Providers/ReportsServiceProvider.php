@@ -3,7 +3,11 @@
 namespace App\Modules\Reports\Providers;
 
 use App\Core\Providers\ModuleServiceProvider;
+use App\Modules\Reports\Services\Contracts\DailyActivityExporterInterface;
+use App\Modules\Reports\Services\Contracts\DailyActivityServiceInterface;
 use App\Modules\Reports\Services\Contracts\ReportServiceInterface;
+use App\Modules\Reports\Services\DailyActivityExporter;
+use App\Modules\Reports\Services\DailyActivityService;
 use App\Modules\Reports\Services\ReportService;
 
 /**
@@ -22,6 +26,8 @@ class ReportsServiceProvider extends ModuleServiceProvider
     {
         return [
             ReportServiceInterface::class => ReportService::class,
+            DailyActivityServiceInterface::class => DailyActivityService::class,
+            DailyActivityExporterInterface::class => DailyActivityExporter::class,
         ];
     }
 }

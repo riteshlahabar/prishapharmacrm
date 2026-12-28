@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Reports\Http\Controllers\Web\DailyActivityController;
 use App\Modules\Reports\Http\Controllers\Web\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,12 +14,20 @@ use Illuminate\Support\Facades\Route;
 | viewer's territory inside ReportService.
 |
 | `export` is declared before `{report}` so the literal segment is not
-| swallowed by the parameter.
+| swallowed by the parameter, and `daily-activity` before both: it is one
+| person's day rather than a period, so it has its own controller. The
+| catalogue still links it as `reports.show` / `reports.export` — same URL.
 */
 
 Route::middleware('auth')->prefix('reports')->name('reports.')->group(function () {
     Route::get('/', [ReportController::class, 'index'])
         ->middleware('permission:reports.view')->name('index');
+
+    Route::get('daily-activity', [DailyActivityController::class, 'show'])
+        ->middleware('permission:reports.view')->name('daily-activity');
+
+    Route::get('daily-activity/export', [DailyActivityController::class, 'export'])
+        ->middleware('permission:reports.export')->name('daily-activity.export');
 
     Route::get('{report}/export', [ReportController::class, 'export'])
         ->middleware('permission:reports.export')->name('export');
