@@ -184,6 +184,7 @@
                         <li><a href="{{ route('reports.show', 'mr') }}">MRs</a></li>
                         <li><a href="{{ route('reports.show', 'telecaller') }}">Telecallers</a></li>
                         <li><a href="{{ route('reports.show', 'coverage') }}">Coverage Gaps</a></li>
+                        <li><a href="{{ route('reports.no-visit') }}">30 Days No Visit</a></li>
                         {{-- <li><a href="{{ route('reports.show', 'region') }}">Regions</a></li> region retired --}}
                         <li><a href="{{ route('reports.show', 'register') }}">Attendance Register</a></li>
                         <li><a href="{{ route('reports.show', 'follow-ups') }}">Follow-ups</a></li>

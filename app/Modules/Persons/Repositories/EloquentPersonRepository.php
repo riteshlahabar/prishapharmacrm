@@ -54,6 +54,10 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
             $query->where('is_active', $status === 'active');
         }
 
+        if (! empty($filters['idle_since'])) {
+            IdleClients::only($query, $filters['idle_since']);
+        }
+
         // "unassigned" is a question the panel asks often enough to be a filter.
         if (! empty($filters['unassigned'])) {
             $query->where(fn (Builder $q) => $q->whereNull('assigned_mr_id')->orWhereNull('assigned_telecaller_id'));
@@ -81,10 +85,13 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     {
         return $this->applyFilters($this->query(), $filters)
             ->with(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])
-            ->latest()
-            // An import writes many clients in one second: without a tie-breaker
-            // they swap between pages, and one is shown twice and another missed.
-            ->orderByDesc('id')
+            ->when(
+                ! empty($filters['idle_since']),
+                fn (Builder $q) => $this->asIdleList($q, $filters),
+                // An import writes many clients in one second: without a tie-breaker
+                // they swap between pages, and one is shown twice and another missed.
+                fn (Builder $q) => $q->latest()->orderByDesc('id'),
+            )
             ->paginate($perPage)
             ->withQueryString();
     }
@@ -102,8 +109,18 @@ class EloquentPersonRepository extends EloquentRepository implements PersonRepos
     {
         return $this->applyFilters($this->query(), $filters)
             ->with(['clientType', 'assignedMr', 'assignedTelecaller', 'otherMobiles'])
-            ->orderBy('name')
+            ->when(
+                ! empty($filters['idle_since']),
+                fn (Builder $q) => $this->asIdleList($q, $filters),
+                fn (Builder $q) => $q->orderBy('name'),
+            )
             ->lazy();
+    }
+
+    /** The idle list carries its two dates and is sorted by its own columns. */
+    private function asIdleList(Builder $query, array $filters): Builder
+    {
+        return IdleClients::ordered(IdleClients::withLastDates($query), (string) ($filters['sort'] ?? ''));
     }
 
     /** Every client's name and numbers, and nothing else: the import's index. */

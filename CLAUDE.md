@@ -46,7 +46,6 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
 
 `2026-12-01` **Import / export** .csv/.xlsx/.xls — rotated out to
   `history/2026-12-import-export.md`; mechanics in `docs/import-export.md`.
-
 `2026-12-01` Rotated out: the keyless OSM visit address with panel delete
   retired, custom visit product lines, and the two Sale tiles with
   `Support/Money.php` — `history/2026-12-visits-sales.md`; contracts
@@ -64,6 +63,7 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   **offline client lists**, `/persons/sync-state` (`api/v1-clients-lists.md`).
 `2026-12-28` **Daily activity report** (`daily-activity.md`); **custom items on calls** (`visit-custom-lines.md`).
 `2026-12-28` **Bulk assign**: ticked clients to an MR and/or a telecaller (`client-bulk.md`).
+`2026-12-28` **Total Visits / Calls** on a person's day; **30 Days No Visit** report (`no-visit-report.md`).
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

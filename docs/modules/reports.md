@@ -1,4 +1,4 @@
-# Module: Reports        Status: ✅ 7/7 — Phase 11, daily activity
+# Module: Reports        Status: ✅ 8/8 — Phase 11, daily activity
 Paths: `app/Modules/Reports/` · Tables: **none**
 
 ## Functions
@@ -9,12 +9,13 @@ Paths: `app/Modules/Reports/` · Tables: **none**
 | panel screens + CSV | `Http/Controllers/Web/ReportController.php` | ✅ |
 | streamed CSV, injection-safe | `Support/CsvDownload.php` | ✅ |
 | one person's day, 3 formats | `daily-activity.md` | ✅ |
+| 30 Days No Visit | `no-visit-report.md` | ✅ |
 
 ## The reports
 `mr` presence, visits, coverage % · `telecaller` calls, conversion,
 call-backs · `coverage` contacts nobody touched lately · `register` P/O/A
 grid · `follow-ups` promised vs honoured on time · `daily-activity` one MR
-or telecaller, one day. `region` is retired.
+or telecaller, one day · `30-days-no-visit`. `region` is retired.
 
 ## Notes
 This module owns **no table and runs no query**. Every figure arrives through

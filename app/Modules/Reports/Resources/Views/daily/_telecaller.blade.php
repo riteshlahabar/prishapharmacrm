@@ -19,6 +19,7 @@
             <tr>
                 <th>Time</th>
                 <th>Client</th>
+                <th class="text-end">Total Calls</th>
                 <th>Number</th>
                 <th>Status</th>
                 <th>Notes</th>
@@ -38,6 +39,7 @@
                         <span class="fw-bold">{{ $call->person?->name ?? '—' }}</span>
                     @endcan
                 </td>
+                <td class="text-end">{{ $day['calls_to_date'][$call->person_id] }}</td>
                 <td class="text-nowrap">{{ $call->person?->allNumbers()[0] ?? '—' }}</td>
                 <td><span class="badge badge-light-{{ $call->statusBadge() }}">{{ $call->statusLabel() }}</span></td>
                 <td style="min-width: 220px; white-space: pre-line">{{ $call->notes ?? '—' }}</td>
@@ -48,7 +50,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td class="text-center py-4" colspan="8">No calls on this day.</td></tr>
+            <tr><td class="text-center py-4" colspan="9">No calls on this day.</td></tr>
             @endforelse
         </tbody>
     </table>

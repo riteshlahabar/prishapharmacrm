@@ -12,6 +12,10 @@ use Illuminate\Support\LazyCollection;
  * Persistence for persons. `applyFilters` carries the whole filter vocabulary
  * the panel and (from Phase 6) the apps use: type, region, assignee, status,
  * free-text search.
+ *
+ * `idle_since` (`Y-m-d`) keeps the clients nobody visited or called on or
+ * after that day. The list and the stream then also carry `last_visit` and
+ * `last_call`, and `sort` may name name, type, mobile, city or either date.
  */
 interface PersonRepositoryInterface extends RepositoryInterface
 {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Reports\Http\Controllers\Web\DailyActivityController;
+use App\Modules\Reports\Http\Controllers\Web\NoVisitController;
 use App\Modules\Reports\Http\Controllers\Web\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,8 +16,9 @@ use Illuminate\Support\Facades\Route;
 |
 | `export` is declared before `{report}` so the literal segment is not
 | swallowed by the parameter, and `daily-activity` before both: it is one
-| person's day rather than a period, so it has its own controller. The
-| catalogue still links it as `reports.show` / `reports.export` — same URL.
+| person's day rather than a period, so it has its own controller, as has
+| `30-days-no-visit`. The catalogue still links both as `reports.show` /
+| `reports.export` — same URL.
 */
 
 Route::middleware('auth')->prefix('reports')->name('reports.')->group(function () {
@@ -28,6 +30,12 @@ Route::middleware('auth')->prefix('reports')->name('reports.')->group(function (
 
     Route::get('daily-activity/export', [DailyActivityController::class, 'export'])
         ->middleware('permission:reports.export')->name('daily-activity.export');
+
+    Route::get('30-days-no-visit', [NoVisitController::class, 'show'])
+        ->middleware('permission:reports.view')->name('no-visit');
+
+    Route::get('30-days-no-visit/export', [NoVisitController::class, 'export'])
+        ->middleware('permission:reports.export')->name('no-visit.export');
 
     Route::get('{report}/export', [ReportController::class, 'export'])
         ->middleware('permission:reports.export')->name('export');

@@ -180,6 +180,21 @@ class EloquentVisitRepository extends EloquentRepository implements VisitReposit
             ->get();
     }
 
+    public function countsByPerson(array $personIds, array $filters): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        return $this->applyFilters($this->query(), $filters)
+            ->whereIn('person_id', $personIds)
+            ->groupBy('person_id')
+            ->selectRaw('person_id, count(*) as total')
+            ->pluck('total', 'person_id')
+            ->map(intval(...))
+            ->all();
+    }
+
     /**
      * Visits per region, `region_id => count`, read through the person the
      * visit was on — a visit has no region of its own.

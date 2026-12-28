@@ -89,6 +89,20 @@ final class ReportDefinition
                     'call_age' => ['label' => 'Days since', 'numeric' => true],
                 ],
             ],
+            // Not a period but a fixed 30 days, so it has its own controller
+            // and screen (NoVisitController).
+            '30-days-no-visit' => [
+                'title' => '30 Days No Visit',
+                'blurb' => 'Active clients with no MR visit and no telecaller call in the last 30 days.',
+                'columns' => [
+                    'name' => ['label' => 'Client'],
+                    'type' => ['label' => 'Type'],
+                    'mobile' => ['label' => 'Mobile'],
+                    'city' => ['label' => 'City'],
+                    'last_visit' => ['label' => 'Last Visit'],
+                    'last_call' => ['label' => 'Last Call'],
+                ],
+            ],
             // Region rollup — retired with region. Un-comment to restore it
             // (ReportService::regionRollup and its view are still in place).
             // 'region' => [

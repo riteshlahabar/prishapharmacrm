@@ -32,11 +32,11 @@
 | Columns, relations | `schema.md` |
 | SOLID, module rules | `conventions.md` |
 |Visit photo·map·addr·custom| `visit-{photos,address,custom-lines}.md` |
-| Client address · bulk | `client-{address,bulk}.md` |
+| Address · bulk | `client-{address,bulk}.md` |
 | Import · export | `import-export.md` |
-| Cuba markup, layout | `ui-cuba.md` |
+| 30 Days No Visit | `no-visit-report.md` |
+| Cuba markup | `ui-{cuba,theme-patches}.md` |
 | Logos · CSS · actions | `ui-{assets,brand,actions}.md` |
-| Patches to Cuba | `ui-theme-patches.md` |
 | Envelope, errors | `api/v1-common.md` |
 | App login, endpoints | `api/v1-{auth,mr,telecaller}.md` |
 | Clients · products API | `api/v1-{clients,products}*.md` |

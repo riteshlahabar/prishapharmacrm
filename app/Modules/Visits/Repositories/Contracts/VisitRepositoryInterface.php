@@ -51,6 +51,14 @@ interface VisitRepositoryInterface extends RepositoryInterface
     public function inTimeOrder(array $filters): Collection;
 
     /**
+     * Matching visits per client, `person_id => count`, for these clients.
+     *
+     * @param  array<int, int>  $personIds
+     * @return array<int, int>
+     */
+    public function countsByPerson(array $personIds, array $filters): array;
+
+    /**
      * Visits per region, `region_id => count`, via the visited person.
      *
      * @return array<int, int>

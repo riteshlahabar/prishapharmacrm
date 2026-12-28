@@ -77,6 +77,15 @@ interface CallLogServiceInterface
     public function salesByTelecallerForUser(User $user, array $filters = []): array;
 
     /**
+     * Matching calls per client, clamped as above: `person_id => count`. One
+     * query for the whole list of clients.
+     *
+     * @param  array<int, int>  $personIds
+     * @return array<int, int>
+     */
+    public function countsByPersonForUser(User $user, array $personIds, array $filters = []): array;
+
+    /**
      * Per-telecaller status mix, clamped as above.
      *
      * @return array<int, array<string, int>>

@@ -76,11 +76,11 @@ class DailyActivityExportTest extends TestCase
         $map = 'https://www.google.com/maps/search/?api=1&query=';
 
         $this->assertEquals([
-            ['Date', 'MR', 'Activity', 'In Time', 'Out Time', 'Client', 'Place', 'Map', 'Purpose', 'Products', 'Amount', 'Notes', 'Photo'],
-            ['18/12/2026', 'Asha Rep', 'Check in', '9:30 AM', '—', '—', '19.0760000, 72.8777000', $map.'19.0760000,72.8777000', '—', '—', '—', '—', '—'],
-            ['18/12/2026', 'Asha Rep', 'Visit', '10:30 AM', '11:15 AM', 'City Clinic', 'MG Road, Mumbai', $map.'19.0760000,72.8777000', 'Product detailing',
+            ['Date', 'MR', 'Activity', 'In Time', 'Out Time', 'Client', 'Total Visits', 'Place', 'Map', 'Purpose', 'Products', 'Amount', 'Notes', 'Photo'],
+            ['18/12/2026', 'Asha Rep', 'Check in', '9:30 AM', '—', '—', '—', '19.0760000, 72.8777000', $map.'19.0760000,72.8777000', '—', '—', '—', '—', '—'],
+            ['18/12/2026', 'Asha Rep', 'Visit', '10:30 AM', '11:15 AM', 'City Clinic', '1', 'MG Road, Mumbai', $map.'19.0760000,72.8777000', 'Product detailing',
                 'Paracetamol 500mg × 2; Herbal Tonic × 1 (custom)', '399.50', "'=cmd|calc", route('visits.photo', $visit->id)],
-            ['18/12/2026', 'Asha Rep', 'Check out (worked 8h 45m)', '—', '6:15 PM', '—', '19.0800000, 72.8800000', $map.'19.0800000,72.8800000', '—', '—', '—', '—', '—'],
+            ['18/12/2026', 'Asha Rep', 'Check out (worked 8h 45m)', '—', '6:15 PM', '—', '—', '19.0800000, 72.8800000', $map.'19.0800000,72.8800000', '—', '—', '—', '—', '—'],
         ], $this->rows($response, $format));
     }
 
@@ -99,10 +99,10 @@ class DailyActivityExportTest extends TestCase
         $response = $this->export($this->admin(), $format, $telecaller);
 
         $this->assertEquals([
-            ['Date', 'Telecaller', 'Activity', 'Time', 'Client', 'Number', 'Status', 'Call Back On', 'Products', 'Amount', 'Notes', 'Sent To'],
-            ['18/12/2026', 'Priya Caller', 'Call', '9:05 AM', 'City Clinic', '09876543210', 'Converted', '—', 'Paracetamol 500mg × 4', '300.00', 'Ordered', '—'],
-            ['18/12/2026', 'Priya Caller', 'Call', '2:20 PM', 'City Clinic', '09876543210', 'Call back', '21/12/2026 11:00 AM', '—', '—', '100200', '—'],
-            ['18/12/2026', 'Priya Caller', 'Message', '2:30 PM', 'City Clinic', '—', '—', '—', '—', '—', 'Please visit: They want a demo', 'Asha Rep'],
+            ['Date', 'Telecaller', 'Activity', 'Time', 'Client', 'Total Calls', 'Number', 'Status', 'Call Back On', 'Products', 'Amount', 'Notes', 'Sent To'],
+            ['18/12/2026', 'Priya Caller', 'Call', '9:05 AM', 'City Clinic', '2', '09876543210', 'Converted', '—', 'Paracetamol 500mg × 4', '300.00', 'Ordered', '—'],
+            ['18/12/2026', 'Priya Caller', 'Call', '2:20 PM', 'City Clinic', '2', '09876543210', 'Call back', '21/12/2026 11:00 AM', '—', '—', '100200', '—'],
+            ['18/12/2026', 'Priya Caller', 'Message', '2:30 PM', 'City Clinic', '—', '—', '—', '—', '—', '—', 'Please visit: They want a demo', 'Asha Rep'],
         ], $this->rows($response, $format));
     }
 
