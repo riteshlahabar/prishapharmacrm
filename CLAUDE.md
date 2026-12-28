@@ -63,7 +63,7 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   **offline client lists**, `/persons/sync-state` (`api/v1-clients-lists.md`).
 `2026-12-28` **Daily activity report** (`daily-activity.md`); **custom items on calls** (`visit-custom-lines.md`).
 `2026-12-28` **Bulk assign**: ticked clients to an MR and/or a telecaller (`client-bulk.md`). Client filters in two rows.
-`2026-12-28` **Total Visits / Calls** on a person's day; **30 Days No Visit** report, with filters and Assign (`no-visit-report.md`).
+`2026-12-28` **Total Visits / Calls** on a person's day; **30 Days No Visit** report: filters, Assign, rows per page (`no-visit-report.md`).
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

@@ -7,10 +7,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The 30 Days No Visit report: the client list's search and two assignee
- * filters, a sort and a file format. All optional.
+ * filters, a sort, a page size and a file format. All optional.
  */
 class NoVisitRequest extends FormRequest
 {
+    /** Rows-per-page choices; the first is the default, the last what one Assign takes. */
+    public const PER_PAGE_OPTIONS = [25, 50, 100, 200, 500];
+
     /** Not the previous URL, which may be this bad one: see DailyActivityRequest. */
     protected $redirectRoute = 'reports.no-visit';
 
@@ -53,6 +56,14 @@ class NoVisitRequest extends FormRequest
     public function sortKey(): string
     {
         return (string) $this->validated('sort');
+    }
+
+    /** Only a size from the list: `per_page=100000` must not pull every client. */
+    public function perPage(): int
+    {
+        $size = $this->integer('per_page');
+
+        return in_array($size, self::PER_PAGE_OPTIONS, true) ? $size : self::PER_PAGE_OPTIONS[0];
     }
 
     public function sheetFormat(): SheetFormat

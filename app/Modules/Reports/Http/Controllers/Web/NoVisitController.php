@@ -2,7 +2,6 @@
 
 namespace App\Modules\Reports\Http\Controllers\Web;
 
-use App\Core\Http\PerPage;
 use App\Http\Controllers\Controller;
 use App\Modules\Reports\Http\Requests\NoVisitRequest;
 use App\Modules\Reports\Services\Contracts\NoVisitExporterInterface;
@@ -28,7 +27,10 @@ class NoVisitController extends Controller
             'definition' => ReportDefinition::find('30-days-no-visit'),
             'sort' => $request->sortKey(),
             'filters' => $request->filters(),
-            'rows' => $this->clients->page($request->user(), $request->filters(), $request->sortKey(), PerPage::DEFAULT),
+            'rows' => $this->clients->page(
+                $request->user(), $request->filters(), $request->sortKey(), $request->perPage(),
+            ),
+            'perPageOptions' => NoVisitRequest::PER_PAGE_OPTIONS,
             // Everyone active, as in the client list's own dropdowns.
             'mrOptions' => $this->users->activeOfRole(UserRole::Mr),
             'telecallerOptions' => $this->users->activeOfRole(UserRole::Telecaller),

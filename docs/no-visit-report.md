@@ -15,6 +15,7 @@ Client, type, mobile, city, Last Visit, Last Call (dd/mm/yyyy or "Never").
   never the call. Clamped to their own it would say "Never" and be wrong.
 - Sort: text A to Z with blanks last, dates "Never" first and then oldest;
   by name when none or unknown.
+- 25, 50, 100, 200 or 500 rows a page (`per_page`); anything else is 25.
 
 ## Assign
 Ticked clients to an MR and/or a telecaller: the client list's modal, scripts,

@@ -108,13 +108,13 @@ class NoVisitReportTest extends TestCase
 
     public function test_the_list_pages_without_losing_or_repeating_a_client(): void
     {
-        Person::factory()->count(25)->create(['name' => 'Same Name']);
+        Person::factory()->count(30)->create(['name' => 'Same Name']);
 
         $first = $this->report('?sort=last_visit')->viewData('rows');
         $second = $this->report('?sort=last_visit&page=2')->viewData('rows');
 
-        $this->assertSame([25, 20, 5], [$first->total(), count($first->items()), count($second->items())]);
-        $this->assertCount(25, array_unique([...array_column($first->items(), 'id'), ...array_column($second->items(), 'id')]));
+        $this->assertSame([30, 25, 5], [$first->total(), count($first->items()), count($second->items())]);
+        $this->assertCount(30, array_unique([...array_column($first->items(), 'id'), ...array_column($second->items(), 'id')]));
         $this->assertStringContainsString('sort=last_visit', $first->url(2));
     }
 

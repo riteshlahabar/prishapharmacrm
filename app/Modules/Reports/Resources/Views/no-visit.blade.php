@@ -7,6 +7,8 @@
 @section('title', $definition['title'])
 
 @php
+    // The rows-per-page choice survives a filter or a sort; Reset clears it.
+    $pageSize = request()->filled('per_page') ? ['per_page' => $rows->perPage()] : [];
     $canAssign = auth()->user()->can('persons.update');
     // A refused Assign comes back with its clients still ticked.
     $tickedIds = $errors->bulkAssign->any() ? (array) old('ids') : [];
@@ -71,6 +73,9 @@
                                 @if($sort !== '')
                                 <input type="hidden" name="sort" value="{{ $sort }}">
                                 @endif
+                                @if($pageSize !== [])
+                                <input type="hidden" name="per_page" value="{{ $rows->perPage() }}">
+                                @endif
                                 <div class="col-md-auto">
                                     <div class="filter-actions">
                                         <button class="btn btn-outline-primary px-3" type="submit">
@@ -100,7 +105,7 @@
                                         @endif
                                         @foreach($definition['columns'] as $key => $column)
                                         <th>
-                                            <a class="text-dark" href="{{ route('reports.no-visit', $filters + ['sort' => $key]) }}">
+                                            <a class="text-dark" href="{{ route('reports.no-visit', $filters + ['sort' => $key] + $pageSize) }}">
                                                 {{ $column['label'] }}
                                                 @if($sort === $key)
                                                     <i data-feather="chevron-down" style="width:14px;height:14px"></i>
@@ -140,7 +145,7 @@
                             </table>
                         </div>
 
-                        @include('partials.pagination', ['paginator' => $rows, 'noun' => 'client'])
+                        @include('partials.pagination', ['paginator' => $rows, 'noun' => 'client', 'perPageOptions' => $perPageOptions])
                     </div>
                 </div>
             </div>

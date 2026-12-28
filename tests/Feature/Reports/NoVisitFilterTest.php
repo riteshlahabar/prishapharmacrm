@@ -63,6 +63,27 @@ class NoVisitFilterTest extends TestCase
         $this->assertCount(22, explode("\n", trim($file)), 'the heading and the 21 matching clients');
     }
 
+    public function test_the_rows_per_page_are_chosen_from_the_list(): void
+    {
+        Person::factory()->count(60)->create(['city' => 'Pune']);
+        $shown = fn (string $query) => count($this->report($query)->viewData('rows')->items());
+
+        $this->assertSame([25, 50, 60], [$shown(''), $shown('?per_page=50'), $shown('?per_page=500')]);
+
+        foreach (['20', '100000', '-5', 'abc'] as $size) {
+            $this->assertSame(25, $shown("?per_page={$size}"), "per_page={$size}");
+        }
+
+        $this->report()->assertSee('id="per-page"', false)
+            ->assertSeeInOrder(array_map(fn (int $size) => 'value="'.$size.'"', [25, 50, 100, 200, 500]), false);
+
+        // Kept by the pager, a sort and a filter.
+        $page = $this->report('?search=Pune&per_page=50');
+        $this->assertStringContainsString('per_page=50', $page->viewData('rows')->url(2));
+        $page->assertSee(route('reports.no-visit', ['search' => 'Pune', 'sort' => 'city', 'per_page' => 50]))
+            ->assertSee('<input type="hidden" name="per_page" value="50">', false);
+    }
+
     // ----------------------------------------------------------------- assign
 
     public function test_assign_returns_to_the_same_filtered_report(): void
