@@ -33,6 +33,7 @@
             <tr>
                 <th>In – Out</th>
                 <th>Client</th>
+                <th class="text-end">Total Visits</th>
                 <th>Place</th>
                 <th>Purpose</th>
                 <th>Products</th>
@@ -52,6 +53,7 @@
                         <span class="fw-bold">{{ $visit->person?->name ?? '—' }}</span>
                     @endcan
                 </td>
+                <td class="text-end">{{ $day['visits_to_date'][$visit->person_id] }}</td>
                 <td style="min-width: 220px">
                     {{ $visit->locationLabel() }}
                     @include('attendance::partials.map-link', ['lat' => $visit->latitude, 'lng' => $visit->longitude])
@@ -71,7 +73,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td class="text-center py-4" colspan="8">No visits on this day.</td></tr>
+            <tr><td class="text-center py-4" colspan="9">No visits on this day.</td></tr>
             @endforelse
         </tbody>
     </table>

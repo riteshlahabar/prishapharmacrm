@@ -4,6 +4,7 @@ namespace App\Modules\Calls\Services;
 
 use App\Modules\Calls\Enums\CallStatus;
 use App\Modules\Calls\Models\CallLog;
+use App\Modules\Calls\Repositories\Contracts\CallCountRepositoryInterface;
 use App\Modules\Calls\Repositories\Contracts\CallLogRepositoryInterface;
 use App\Modules\Calls\Repositories\Contracts\CallSalesRepositoryInterface;
 use App\Modules\Calls\Services\Contracts\CallLogServiceInterface;
@@ -35,6 +36,7 @@ class CallLogService implements CallLogServiceInterface
         // Products module turns the posted rows into priced lines.
         private readonly ProductLineBuilderInterface $lines,
         private readonly CallSalesRepositoryInterface $sales,
+        private readonly CallCountRepositoryInterface $counts,
     ) {}
 
     public function logFor(User $telecaller, array $data): CallLog
@@ -226,6 +228,11 @@ class CallLogService implements CallLogServiceInterface
         return $this->sales->byTelecaller($this->clampToOwn($user, $filters));
     }
 
+    public function countsByPersonForUser(User $user, array $personIds, array $filters = []): array
+    {
+        return $this->counts->byPerson($personIds, $this->clampToOwn($user, $filters));
+    }
+
     /** Per-telecaller status mix, clamped as above. */
     public function statusMixForUser(User $user, array $filters = []): array
     {
@@ -254,10 +261,7 @@ class CallLogService implements CallLogServiceInterface
 
     public function lastCallsFor(User $user, array $personIds): Collection
     {
-        return $this->calls->lastCallPerPerson(
-            $personIds,
-            $user->isAdmin() ? null : (int) $user->id,
-        );
+        return $this->calls->lastCallPerPerson($personIds, $user->isAdmin() ? null : (int) $user->id);
     }
 
     /**

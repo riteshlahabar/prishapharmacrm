@@ -22,6 +22,9 @@ final class DailyActivitySheet
 {
     private const MAP = 'https://www.google.com/maps/search/?api=1&query=';
 
+    /** The columns of a person's day that land in Excel as numbers. */
+    private const FIGURES = ['Amount', 'Total Visits', 'Total Calls'];
+
     /** @return array{headings: list<string>, rows: list<list<mixed>>, text: list<int>} */
     public static function people(array $rows): array
     {
@@ -49,7 +52,7 @@ final class DailyActivitySheet
         $rows = [];
 
         if ($attendance?->isCheckedIn()) {
-            $rows[] = [...$who, 'Check in', self::time($attendance->check_in_at), null, null,
+            $rows[] = [...$who, 'Check in', self::time($attendance->check_in_at), null, null, null,
                 ...self::punchPlace($attendance, 'check_in'), null, null, null, null, null];
         }
 
@@ -58,6 +61,7 @@ final class DailyActivitySheet
                 $visit->in_time === null ? null : $visit->inTimeLabel(),
                 $visit->out_time === null ? null : $visit->outTimeLabel(),
                 $visit->person?->name,
+                (string) $day['visits_to_date'][$visit->person_id],
                 $visit->hasLocation() || $visit->hasAddress() ? $visit->locationLabel() : null,
                 $visit->mapsUrl(),
                 $visit->purposeLabel(),
@@ -70,13 +74,13 @@ final class DailyActivitySheet
 
         if ($attendance?->isCheckedOut()) {
             $rows[] = [...$who, "Check out (worked {$attendance->workedLabel()})", null,
-                self::time($attendance->check_out_at), null,
+                self::time($attendance->check_out_at), null, null,
                 ...self::punchPlace($attendance, 'check_out'), null, null, null, null, null];
         }
 
         return self::sheet([
-            'Date', 'MR', 'Activity', 'In Time', 'Out Time', 'Client', 'Place', 'Map',
-            'Purpose', 'Products', 'Amount', 'Notes', 'Photo',
+            'Date', 'MR', 'Activity', 'In Time', 'Out Time', 'Client', 'Total Visits', 'Place',
+            'Map', 'Purpose', 'Products', 'Amount', 'Notes', 'Photo',
         ], $rows);
     }
 
@@ -88,6 +92,7 @@ final class DailyActivitySheet
         $calls = $day['calls']->map(fn (CallLog $call) => [...$who, 'Call',
             self::time($call->called_at),
             $call->person?->name,
+            (string) $day['calls_to_date'][$call->person_id],
             $call->person?->allNumbers()[0] ?? null,
             $call->statusLabel(),
             $call->follow_up_at?->format('d/m/Y g:i A'),
@@ -100,21 +105,21 @@ final class DailyActivitySheet
         $messages = $day['messages']->map(fn (Message $message) => [...$who, 'Message',
             self::time($message->created_at),
             $message->person?->name,
-            null, null, null, null, null,
+            null, null, null, null, null, null,
             $message->subject.': '.$message->body,
             $message->recipient?->name,
         ]);
 
         return self::sheet([
-            'Date', 'Telecaller', 'Activity', 'Time', 'Client', 'Number', 'Status',
-            'Call Back On', 'Products', 'Amount', 'Notes', 'Sent To',
+            'Date', 'Telecaller', 'Activity', 'Time', 'Client', 'Total Calls', 'Number',
+            'Status', 'Call Back On', 'Products', 'Amount', 'Notes', 'Sent To',
         ], [...$calls, ...$messages]);
     }
 
-    /** @param  list<string>|null  $text  headings kept as text; all but Amount when null */
+    /** @param  list<string>|null  $text  headings kept as text; all but the FIGURES when null */
     private static function sheet(array $headings, array $rows, ?array $text = null): array
     {
-        $text ??= array_diff($headings, ['Amount']);
+        $text ??= array_diff($headings, self::FIGURES);
 
         return [
             'headings' => $headings,

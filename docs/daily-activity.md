@@ -7,6 +7,8 @@
 - **An MR**: check-in/out with map links, hours, then each visit by in-time
   (one without an in-time goes last): place, purpose, products, amount,
   notes, photo link.
+- **Total Visits / Total Calls**, after Client: this person's visits or calls
+  to that client up to and including the day viewed, never a colleague's.
 - **A telecaller**: first and last call (they have no check-in), each call,
   then messages sent to MRs.
 
@@ -25,8 +27,8 @@
 ## Downloads
 `/reports/daily-activity/export?format=csv|xlsx|xls`, same query, needs
 `reports.export`. One line per thing done; the list exports every row.
-Zeros are passed to `SheetWriter` as text: `SpreadsheetFile` leaves an
-integer 0 out of an Excel cell.
+Figures are passed to `SheetWriter` as text: `SpreadsheetFile` leaves an
+integer 0 out of an Excel cell; digits still land there as a number.
 
 ## Code
 `app/Modules/Reports/`: `DailyActivityController`, `DailyActivityRequest`,

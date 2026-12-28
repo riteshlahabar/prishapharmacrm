@@ -86,30 +86,49 @@ class DailyActivityService implements DailyActivityServiceInterface
     private function mrDay(User $viewer, User $mr, string $date): array
     {
         $filters = $this->on($date) + ['mr_id' => $mr->id];
+        $visits = $this->visits->inTimeOrderForUser($viewer, $filters);
 
         return [
             'person' => $mr,
             'totals' => $this->mrTotals($viewer, collect([$mr]), $filters)[0],
             // (mr_id, date) is unique, so a page of one is the whole answer.
             'attendance' => $this->attendance->paginateForUser($viewer, $filters, 1)->items()[0] ?? null,
-            'visits' => $this->visits->inTimeOrderForUser($viewer, $filters),
+            'visits' => $visits,
+            // To date, not for the day: no `date_from`.
+            'visits_to_date' => $this->visits->countsByPersonForUser(
+                $viewer, $this->clientsIn($visits), ['mr_id' => $mr->id, 'date_to' => $date],
+            ),
         ];
     }
 
     private function telecallerDay(User $viewer, User $telecaller, string $date): array
     {
         $filters = $this->on($date) + ['telecaller_id' => $telecaller->id];
+        // The export's unpaged stream runs newest first; a day is read from
+        // the morning on.
+        $calls = $this->calls->streamForUser($viewer, $filters)->collect()->reverse()->values();
 
         return [
             'person' => $telecaller,
             'totals' => $this->telecallerTotals($viewer, collect([$telecaller]), $filters)[0],
-            // The export's unpaged stream runs newest first; a day is read
-            // from the morning on.
-            'calls' => $this->calls->streamForUser($viewer, $filters)->collect()->reverse()->values(),
+            'calls' => $calls,
+            'calls_to_date' => $this->calls->countsByPersonForUser(
+                $viewer, $this->clientsIn($calls), ['telecaller_id' => $telecaller->id, 'date_to' => $date],
+            ),
             'messages' => $this->messages->sentInOrderForUser(
                 $viewer, $this->on($date) + ['from_user_id' => $telecaller->id],
             ),
         ];
+    }
+
+    /**
+     * The clients behind a day's visits or calls, each once.
+     *
+     * @return list<int>
+     */
+    private function clientsIn(Collection $records): array
+    {
+        return $records->pluck('person_id')->unique()->values()->all();
     }
 
     /**

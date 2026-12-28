@@ -10,7 +10,7 @@ Paths: `app/Modules/Visits/` · Tables: `visits`, `visit_products`
 | admin report + detail | `Http/Controllers/Web/VisitController.php` |✅|
 | app endpoints | `Http/Controllers/Api/VisitController.php` |✅|
 | policy (scope, amend) | `Policies/VisitPolicy.php` |✅|
-| trend, per-rep sums, a day | `Repositories/EloquentVisitRepository.php` |✅|
+| trend, rep/client sums, a day | `Repositories/EloquentVisitRepository.php` |✅|
 | product lines, custom | `visit-custom-lines.md` |✅|
 | shopfront photo | `Services/VisitPhotoStore.php` |✅|
 | address from lat/lng | `Services/VisitAddressResolver.php` |✅|

@@ -80,6 +80,15 @@ interface VisitServiceInterface
     public function inTimeOrderForUser(User $user, array $filters = []): Collection;
 
     /**
+     * Matching visits per client, clamped to this viewer: `person_id =>
+     * count`. One query for the whole list of clients.
+     *
+     * @param  array<int, int>  $personIds
+     * @return array<int, int>
+     */
+    public function countsByPersonForUser(User $user, array $personIds, array $filters = []): array;
+
+    /**
      * Visits per region, clamped to this viewer: `region_id => count`.
      *
      * @return array<int, int>

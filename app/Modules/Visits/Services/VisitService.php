@@ -255,6 +255,11 @@ class VisitService implements VisitServiceInterface
         return $this->visits->inTimeOrder($this->clampToTerritory($user, $filters));
     }
 
+    public function countsByPersonForUser(User $user, array $personIds, array $filters = []): array
+    {
+        return $this->visits->countsByPerson($personIds, $this->clampToTerritory($user, $filters));
+    }
+
     /** Visits per region, clamped to this viewer. */
     public function countsByRegionForUser(User $user, array $filters = []): array
     {

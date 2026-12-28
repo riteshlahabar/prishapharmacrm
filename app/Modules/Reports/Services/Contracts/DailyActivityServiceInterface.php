@@ -37,8 +37,10 @@ interface DailyActivityServiceInterface
 
     /**
      * One person's whole day, in time order: `{person, totals, attendance,
-     * visits}` for an MR, `{person, totals, calls, messages}` for a
-     * telecaller. `totals` is the same row the list shows.
+     * visits, visits_to_date}` for an MR, `{person, totals, calls,
+     * calls_to_date, messages}` for a telecaller. `totals` is the same row the
+     * list shows; `…_to_date` is `person_id => count`, this person's visits or
+     * calls to each client seen that day, up to and including the day.
      *
      * @return array<string, mixed>
      *
