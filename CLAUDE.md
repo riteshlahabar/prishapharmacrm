@@ -53,17 +53,17 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   `visit-{address,custom-lines}.md`.
 
 `2026-12-08` **Client mobile optional, still unique**: nullable column plus a
-  real unique index (NULLs never collide; blank stores NULL, never `''`) —
-  until now uniqueness was a validation rule only. Panel form, both app
-  requests and the import all dropped `required`; an import row with no
-  mobile has no upsert key, so it is added on every import.
-  `modules/persons.md`, `import-export.md`.
+  real unique index (NULLs never collide; blank stores NULL, never `''`).
+  Panel form, both app requests and the import all dropped `required`; an
+  import row with no mobile has no upsert key, so it is added on every
+  import. `modules/persons.md`, `import-export.md`.
 
 `2026-12-10` **Clients**: panel bulk delete + per-page 20–500; the telecaller
   app's call queue is now **own clients only** (it showed all). `persons.md`.
 `2026-12-18` **Up to 5 mobiles per client**, add-only import (`client-mobiles.md`);
   **offline client lists**, `/persons/sync-state` (`api/v1-clients-lists.md`).
 `2026-12-28` **Daily activity report** (`daily-activity.md`); **custom items on calls** (`visit-custom-lines.md`).
+`2026-12-28` **Bulk assign**: ticked clients to an MR and/or a telecaller (`client-bulk.md`).
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

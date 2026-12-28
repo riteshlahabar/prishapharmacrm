@@ -15,7 +15,7 @@ person. Routes are `clients.*`; the permissions stay `persons.*`.
 | app add + edit | `Services/PersonService.php` | ✅ |
 | standard address | `Requests/Concerns/BuildsAddress` | ✅ |
 | import + export, 3 formats | `import-export.md` | ✅ |
-| bulk delete, per-page | `Services/PersonBulkDeleter` | ✅ |
+| bulk delete, bulk assign | `client-bulk.md` | ✅ |
 
 ## Notes
 Columns: `schema.md`. `type` holds a `client_types.slug`, a master the panel

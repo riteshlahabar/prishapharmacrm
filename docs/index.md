@@ -32,7 +32,7 @@
 | Columns, relations | `schema.md` |
 | SOLID, module rules | `conventions.md` |
 |Visit photo·map·addr·custom| `visit-{photos,address,custom-lines}.md` |
-| Client address lines | `client-address.md` |
+| Client address · bulk | `client-{address,bulk}.md` |
 | Import · export | `import-export.md` |
 | Cuba markup, layout | `ui-cuba.md` |
 | Logos · CSS · actions | `ui-{assets,brand,actions}.md` |
@@ -44,4 +44,4 @@
 | Base classes | `app/Core/` |
 | 403 vs 404 | `authorization.md` |
 | Module registry | `config/modules.php` |
-| Older session log | `history/` |
+| Older log | `history/` |
