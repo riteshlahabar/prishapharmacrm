@@ -1,6 +1,7 @@
 {{--
-    The client list's filter bar, in two rows: who (search, type, both
-    assignees), then where/what (pincode, status) with the actions.
+    The client list's filter bar, in two rows: search, type, both assignees
+    and pincode, then status with the actions. The actions fill the space
+    beside status: a second field there pushes them onto a third line.
 
     Delete Selected sits beside Reset but submits the separate bulk-delete
     form (`form="clients-bulk-delete"`) — forms cannot nest, so the button
@@ -32,7 +33,7 @@
             </select>
         </div>
         {{-- Region filter retired with region (history/2026-12-region-retired.md). --}}
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select class="form-select" name="assigned_mr_id">
                 <option value="">All MRs</option>
                 @foreach($mrOptions as $mr)
@@ -42,7 +43,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select class="form-select" name="assigned_telecaller_id">
                 <option value="">All telecallers</option>
                 @foreach($telecallerOptions as $telecaller)
@@ -52,14 +53,14 @@
                 @endforeach
             </select>
         </div>
-    </div>
-
-    {{-- Row 2 --}}
-    <div class="row g-2 align-items-center">
         <div class="col-md-2">
             <input class="form-control" type="text" name="pincode" inputmode="numeric"
                    maxlength="6" value="{{ $filters['pincode'] ?? '' }}" placeholder="Pincode">
         </div>
+    </div>
+
+    {{-- Row 2 --}}
+    <div class="row g-2 align-items-center">
         <div class="col-md-2">
             <select class="form-select" name="status">
                 <option value="">All statuses</option>
@@ -67,29 +68,29 @@
                 <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Inactive only</option>
             </select>
         </div>
-        <div class="col-md-8">
+        <div class="col-md-10">
             <div class="filter-actions">
-                <div class="form-check me-2">
-                    <input class="form-check-input" id="unassigned" type="checkbox" name="unassigned"
-                           value="1" @checked($filters['unassigned'] ?? false)>
-                    <label class="form-check-label" for="unassigned">Missing an MR or a telecaller</label>
-                </div>
-                <button class="btn btn-outline-primary" type="submit">
+                <button class="btn btn-outline-primary px-3" type="submit">
                     <i data-feather="search"></i> Filter
                 </button>
-                <a class="btn btn-light" href="{{ route('clients.index') }}">Reset</a>
+                <a class="btn btn-light px-3" href="{{ route('clients.index') }}">Reset</a>
                 @can('persons.update')
-                <button class="btn btn-primary js-needs-clients" type="button" id="bulk-assign-btn"
+                <button class="btn btn-primary px-3 js-needs-clients" type="button" id="bulk-assign-btn"
                         data-bs-toggle="modal" data-bs-target="#bulk-assign-modal" disabled>
                     <i data-feather="user-check"></i> Assign (<span class="js-client-count">0</span>)
                 </button>
                 @endcan
                 @can('persons.delete')
-                <button class="btn btn-danger js-needs-clients" type="submit" form="clients-bulk-delete"
+                <button class="btn btn-danger px-3 js-needs-clients" type="submit" form="clients-bulk-delete"
                         id="bulk-delete-btn" disabled>
                     <i data-feather="trash-2"></i> Delete Selected (<span class="js-client-count">0</span>)
                 </button>
                 @endcan
+                <div class="form-check ms-2 d-flex align-items-center">
+                    <input class="form-check-input mt-0" id="unassigned" type="checkbox" name="unassigned"
+                           value="1" @checked($filters['unassigned'] ?? false)>
+                    <label class="form-check-label ms-2 mb-0" for="unassigned">Missing an MR or a telecaller</label>
+                </div>
             </div>
         </div>
     </div>

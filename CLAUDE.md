@@ -62,7 +62,7 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
 `2026-12-18` **Up to 5 mobiles per client**, add-only import (`client-mobiles.md`);
   **offline client lists**, `/persons/sync-state` (`api/v1-clients-lists.md`).
 `2026-12-28` **Daily activity report** (`daily-activity.md`); **custom items on calls** (`visit-custom-lines.md`).
-`2026-12-28` **Bulk assign**: ticked clients to an MR and/or a telecaller (`client-bulk.md`).
+`2026-12-28` **Bulk assign**: ticked clients to an MR and/or a telecaller (`client-bulk.md`). Client filters in two rows.
 `2026-12-28` **Total Visits / Calls** on a person's day; **30 Days No Visit** report (`no-visit-report.md`).
 
 ## Next step
