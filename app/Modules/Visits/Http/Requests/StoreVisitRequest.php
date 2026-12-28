@@ -2,8 +2,8 @@
 
 namespace App\Modules\Visits\Http\Requests;
 
+use App\Core\Http\Requests\Concerns\BuildsProductLines;
 use App\Modules\Visits\Enums\VisitPurpose;
-use App\Modules\Visits\Http\Requests\Concerns\BuildsProductLines;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;

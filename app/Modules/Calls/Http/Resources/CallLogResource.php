@@ -35,7 +35,10 @@ class CallLogResource extends JsonResource
             // endpoint that did not eager load them does not fire a query
             // per row.
             'products' => $this->whenLoaded('products', fn () => $c->products->map(fn ($line) => [
+                // Null on a custom line; `is_custom` says so outright, as on
+                // VisitResource.
                 'product_id' => $line->product_id,
+                'is_custom' => $line->isCustom(),
                 'name' => $line->productName(),
                 'box_qty' => $line->box_qty,
                 'unit_cost' => (string) $line->unit_cost,

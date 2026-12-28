@@ -12,7 +12,7 @@ Paths: `app/Modules/Calls/` · Tables: `call_logs`, `call_log_products`
 | region-scoped person queue | `Persons` API + `lastCallsFor` | ✅ |
 | follow-up list | `Http/Controllers/Api/CallLogController.php` | ✅ |
 | admin call report + detail | `Http/Controllers/Web/CallLogController.php` | ✅ |
-| product lines (optional) | `Models/CallLogProduct.php` | ✅ |
+| product lines, custom | `visit-custom-lines.md` | ✅ |
 | export, 3 formats | `import-export.md` | ✅ |
 
 ## Notes

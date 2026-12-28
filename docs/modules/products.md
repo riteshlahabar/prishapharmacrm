@@ -7,7 +7,7 @@ Paths: `app/Modules/Products/` · Tables: `products`
 | table (name, box_qty, cost) | `Database/Migrations/` | ✅ |
 | admin CRUD, no `show` | `Http/Controllers/Web/ProductController` | ✅ |
 | in-use guard on delete | `Services/ProductService.php` | ✅ |
-| line pricing for siblings | `ProductService::priceLines()` | ✅ |
+| line pricing, custom | `Services/ProductLineBuilder.php` | ✅ |
 | `GET /api/v1/products` | `Http/Controllers/Api/ProductController` | ✅ |
 | import + export, 3 formats | `import-export.md` | ✅ |
 

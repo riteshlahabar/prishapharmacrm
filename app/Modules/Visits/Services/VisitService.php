@@ -2,6 +2,7 @@
 
 namespace App\Modules\Visits\Services;
 
+use App\Modules\Products\Services\Contracts\ProductLineBuilderInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
 use App\Modules\Users\Models\User;
 use App\Modules\Visits\Enums\VisitPurpose;
@@ -24,7 +25,7 @@ class VisitService implements VisitServiceInterface
         // Posted rows → storable lines. A catalogue line is priced by the
         // Products module through its contract; a custom one carries the
         // amount the rep typed (docs/conventions.md).
-        private readonly VisitProductLines $lines,
+        private readonly ProductLineBuilderInterface $lines,
         // Where the shopfront photo goes. The service knows a visit may carry
         // one; only this knows which disk and folder.
         private readonly VisitPhotoStoreInterface $photos,
@@ -145,7 +146,7 @@ class VisitService implements VisitServiceInterface
      * removes every row.
      *
      * Catalogue lines and the rep's own one-off lines arrive mixed in the one
-     * list; sorting them out is [VisitProductLines]'s job.
+     * list; sorting them out is the line builder's job.
      *
      * @param  array<int, array<string, mixed>>  $rows
      */

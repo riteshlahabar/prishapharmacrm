@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Modules\Visits\Http\Requests\Concerns;
+namespace App\Core\Http\Requests\Concerns;
 
 use Illuminate\Validation\Rule;
 
 /**
- * The product rows a visit is filed or amended with — defined once, because
- * the store and the update request take exactly the same ones and a rule that
- * drifted between them would be a hole in one of the two.
+ * The product rows a visit or a call is filed or amended with — defined once,
+ * because all four requests take exactly the same ones and a rule that drifted
+ * between them would be a hole in one of them. In Core, so that Visits and
+ * Calls share it without reaching into each other.
  *
  * A row is one of two kinds:
  *
@@ -19,7 +20,7 @@ use Illuminate\Validation\Rule;
  * a row must either point at a product or name something, and a row that does
  * neither is rejected rather than silently dropped.
  *
- * Nothing here is required overall — most visits carry no products at all.
+ * Nothing here is required overall — most entries carry no products at all.
  */
 trait BuildsProductLines
 {
@@ -78,7 +79,7 @@ trait BuildsProductLines
     }
 
     /**
-     * The rows as posted, normalised to the shape `VisitProductLines` reads.
+     * The rows as posted, normalised to the shape `ProductLineBuilder` reads.
      * Shape only: pricing, de-duplication and the one-box default are that
      * service's job, not validation's.
      *

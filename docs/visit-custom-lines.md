@@ -1,49 +1,47 @@
-# Visit custom product lines
+# Custom product lines (visits and calls)
 
-The MR app's visit form takes an order the catalogue does not hold yet as a
-**custom line**: a name and an amount, quantity optional (blank = 1 box).
+Both apps take an order the catalogue does not hold yet as a **custom
+line**: a name and an amount, quantity optional (blank = 1 box).
 
 ## Storage — one table, not two
-`visit_products` carries both kinds:
+`visit_products` and `call_log_products` each carry both kinds:
 
 | Column | Catalogue line | Custom line |
 |---|---|---|
 | `product_id` | the product | **null** |
-| `custom_name` | null | what the rep typed |
+| `custom_name` | null | what was typed |
 | `box_qty` | required | the qty, or 1 |
 | `unit_cost` | snapshot of the product's cost | the amount entered |
 
-`box_qty × unit_cost` is still the line total, so the visit total, the panel
-table and the app's chip all needed no new arithmetic. Migration:
-`2026_12_01_180000_add_custom_lines_to_visit_products_table`.
+`box_qty × unit_cost` is still the line total, so totals, tiles and reports
+needed no new arithmetic. Rolling a migration back deletes custom lines.
 
-The `(visit_id, product_id)` unique index stays: MySQL ignores nulls there,
-so a visit may hold many custom lines while a product is still one per visit.
-`Visit::products()` now orders by `id` — a null `product_id` would otherwise
-be handed back first by an engine reading that index.
+The `(parent, product_id)` unique index stays: nulls are ignored there, so
+custom lines may be many while a product is one per entry. `products()`
+orders by `id`, or a null `product_id` could come back first.
 
 ## Payload
 ```json
 "products": [
   {"product_id": 7, "box_qty": 2},
-  {"name": "Zincovit syrup", "amount": "85.50"},
   {"name": "Sample kit", "amount": "40", "box_qty": 3}
 ]
 ```
-A row must be one or the other: `required_without` across `product_id` and
-`name`, `amount` `required_with` `name`. Rules live once, in
-`Requests/Concerns/BuildsProductLines`, used by store **and** update.
+A row must be one or the other. The rules live once, in
+`app/Core/Http/Requests/Concerns/BuildsProductLines`, used by all four
+requests.
 
-## Where the split happens
-`Services/VisitProductLines` sorts the posted rows: catalogue ones go to
-`ProductServiceInterface::priceLines` (that module still owns pricing), custom
-ones carry their own amount. A custom line is not a product, so the catalogue
-is never taught about names that are not in it.
+`Products/Services/ProductLineBuilder` sorts the rows, for both modules
+through its contract: catalogue ones are priced by `priceLines`, custom ones
+carry their own amount. Two custom rows named alike stay two lines.
+
+## Older telecaller apps
+One from before custom items cannot show such a line, so its edit posts a
+list without it. `PATCH /call-logs/{id}` therefore **keeps** custom lines
+unless the body has `custom_lines: true` (the current app sends it with
+`products`) or a custom row.
 
 ## Reading it back
-Two custom rows named alike stay two lines — merging invents a qty.
-
-`VisitResource` adds `is_custom` per line; `product_id` is null there.
-The panel partial and the app's visit detail both badge the
-line **Custom**. The call log shares that partial and is unaffected — its
-lines always carry a `product_id`.
+Both resources add `is_custom`; `product_id` is null there. The panel
+partial, the daily report and both apps badge the line **Custom**; exports
+write `(custom)`.

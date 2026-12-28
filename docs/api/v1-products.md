@@ -16,15 +16,16 @@ float can come back as 119.99999. `box_qty` is stock on hand, shown so a
 rep knows what is available — nothing either app does changes it.
 
 ## Product lines
-`products` is optional on `POST /visits`, `POST /call-logs` and
-`PATCH /call-logs/{id}`:
+`products` is optional on POST and PATCH of `/visits` and `/call-logs`:
 
 ```
-"products": [{"product_id": 4, "box_qty": 2}]
+"products": [{"product_id": 4, "box_qty": 2},
+             {"name": "Sample kit", "amount": "40"}]
 ```
 
 At most 50 lines, each `box_qty` ≥ 1, each `product_id` one that exists —
-else **422**. Omitting the key means "no products"; on a PATCH it means
+else **422**. The second row is a **custom** item, not in the catalogue:
+`visit-custom-lines.md`. Omitting the key means "no products"; on a PATCH it means
 "leave the lines alone", and `[]` clears them.
 
 Each stored line keeps the cost of a box **as it was when recorded**. That
@@ -33,6 +34,6 @@ that already happened, so a line's `unit_cost` can differ from the product's
 `cost` today. Two lines naming the same product are summed.
 
 Both the visit and the call-log responses carry the lines back as
-`products: [{product_id, name, box_qty, unit_cost, line_total}]`.
+`products: [{product_id, is_custom, name, box_qty, unit_cost, line_total}]`.
 
 Recording a product does **not** move its stock (`docs/modules/products.md`).

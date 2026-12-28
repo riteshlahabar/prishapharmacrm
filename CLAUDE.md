@@ -63,7 +63,7 @@ Phases 0–6 (foundation through the mobile API v1 contract) are rotated out —
   app's call queue is now **own clients only** (it showed all). `persons.md`.
 `2026-12-18` **Up to 5 mobiles per client**, add-only import (`client-mobiles.md`);
   **offline client lists**, `/persons/sync-state` (`api/v1-clients-lists.md`).
-`2026-12-28` **Daily activity report**: one MR or telecaller, one day — `daily-activity.md`.
+`2026-12-28` **Daily activity report** (`daily-activity.md`); **custom items on calls** (`visit-custom-lines.md`).
 
 ## Next step
 Before release: neither app has run on real hardware (this container has

@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One product line on a call log: which product, how many boxes, and what a
- * box cost on the day. The call-side twin of VisitProduct.
+ * One product line on a call log: how many boxes, what a box cost on the day,
+ * and *what* — a catalogue product, or a name the caller typed for something
+ * not in it. Exactly one of `product_id` and `custom_name` is set. The
+ * call-side twin of VisitProduct.
  */
-#[Fillable(['call_log_id', 'product_id', 'box_qty', 'unit_cost'])]
+#[Fillable(['call_log_id', 'product_id', 'custom_name', 'box_qty', 'unit_cost'])]
 class CallLogProduct extends Model
 {
     protected $table = 'call_log_products';
@@ -40,8 +42,18 @@ class CallLogProduct extends Model
         return round($this->box_qty * (float) $this->unit_cost, 2);
     }
 
+    /** A one-off the caller typed in, rather than a catalogue product. */
+    public function isCustom(): bool
+    {
+        return $this->product_id === null;
+    }
+
     public function productName(): string
     {
+        if ($this->isCustom()) {
+            return (string) $this->custom_name;
+        }
+
         return $this->product?->name ?? 'Product #'.$this->product_id;
     }
 }

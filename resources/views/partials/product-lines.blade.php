@@ -7,11 +7,9 @@
     is why the total here can differ from the product's price today — that is
     the point of storing it (see the visit_products migration).
 
-    A visit line with no `product_id` is a **custom order**: something the rep
-    typed in because it is not in the catalogue yet (name + amount, and a
-    quantity if it was more than one). It is read off the column rather than a
-    model method so this one partial still serves the call log, whose lines
-    are always catalogue products.
+    A line with no `product_id` is a **custom order**: something the rep or
+    the telecaller typed in because it is not in the catalogue yet (name +
+    amount, and a quantity if it was more than one).
 --}}
 @php
     $lines = collect($lines ?? []);

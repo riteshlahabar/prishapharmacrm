@@ -7,7 +7,7 @@ use App\Modules\Calls\Models\CallLog;
 use App\Modules\Calls\Repositories\Contracts\CallLogRepositoryInterface;
 use App\Modules\Calls\Repositories\Contracts\CallSalesRepositoryInterface;
 use App\Modules\Calls\Services\Contracts\CallLogServiceInterface;
-use App\Modules\Products\Services\Contracts\ProductServiceInterface;
+use App\Modules\Products\Services\Contracts\ProductLineBuilderInterface;
 use App\Modules\Regions\Services\Contracts\RegionAssignmentServiceInterface;
 use App\Modules\Users\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -32,8 +32,8 @@ class CallLogService implements CallLogServiceInterface
         // everywhere else, so territory is the exception here, not the rule.
         private readonly RegionAssignmentServiceInterface $assignment,
         // Through the contract: this module stores what was discussed, the
-        // Products module decides what a box costs.
-        private readonly ProductServiceInterface $products,
+        // Products module turns the posted rows into priced lines.
+        private readonly ProductLineBuilderInterface $lines,
         private readonly CallSalesRepositoryInterface $sales,
     ) {}
 
@@ -67,13 +67,18 @@ class CallLogService implements CallLogServiceInterface
      * clears them, which is what the app sends when the caller removes every
      * row while amending.
      *
-     * @param  array<int, array{product_id: mixed, box_qty: mixed}>  $rows
+     * [$keepCustom] leaves the custom lines where they are, for an amendment
+     * from an app that cannot show them (`UpdateCallLogRequest`).
+     *
+     * @param  array<int, array<string, mixed>>  $rows
      */
-    private function syncProducts(CallLog $call, array $rows): void
+    private function syncProducts(CallLog $call, array $rows, bool $keepCustom = false): void
     {
-        $call->products()->delete();
+        $call->products()
+            ->when($keepCustom, fn ($lines) => $lines->whereNotNull('product_id'))
+            ->delete();
 
-        foreach ($this->products->priceLines($rows) as $line) {
+        foreach ($this->lines->build($rows) as $line) {
             $call->products()->create($line);
         }
     }
@@ -109,7 +114,7 @@ class CallLogService implements CallLogServiceInterface
         // Only when the amendment mentions them: a PATCH that changes the
         // outcome alone must not wipe the lines the call was logged with.
         if (array_key_exists('products', $data)) {
-            $this->syncProducts($updated, $data['products'] ?? []);
+            $this->syncProducts($updated, $data['products'] ?? [], $data['keep_custom_lines'] ?? false);
         }
 
         return $updated->load('products.product');

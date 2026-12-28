@@ -1,34 +1,31 @@
 <?php
 
-namespace App\Modules\Visits\Services;
+namespace App\Modules\Products\Services;
 
+use App\Modules\Products\Services\Contracts\ProductLineBuilderInterface;
 use App\Modules\Products\Services\Contracts\ProductServiceInterface;
 
 /**
- * Turns the product rows an app posted into the rows `visit_products` takes.
+ * Turns the product rows an app posted into the rows `visit_products` and
+ * `call_log_products` take.
  *
  * Two kinds arrive mixed in one list:
  *
- * - a **catalogue** line (`product_id` + `box_qty`), priced by the Products
- *   module — this module does not decide what a box costs;
+ * - a **catalogue** line (`product_id` + `box_qty`), priced by
+ *   `ProductService` as a box costs today;
  * - a **custom** line (`name` + `amount`, and `box_qty` if it was more than
  *   one), which carries its own price because there is no product to look
  *   one up on. A one-off order the admin has not added yet.
  *
- * It lives here and not in `ProductService` because a custom line is not a
- * product: teaching the catalogue about names that are not in it would be
- * exactly the coupling the contract exists to avoid.
+ * A class of its own and not more of `ProductService`, because a custom line is
+ * not a product: the catalogue is never taught about names that are not in it.
  */
-class VisitProductLines
+class ProductLineBuilder implements ProductLineBuilderInterface
 {
     public function __construct(
         private readonly ProductServiceInterface $products,
     ) {}
 
-    /**
-     * @param  array<int, array<string, mixed>>  $rows
-     * @return array<int, array<string, mixed>>
-     */
     public function build(array $rows): array
     {
         return array_merge(
@@ -50,9 +47,8 @@ class VisitProductLines
 
     /**
      * Custom rows are **not** de-duplicated the way catalogue ones are: two
-     * lines named the same are two different one-off items as far as this
-     * module can tell, and merging them would invent a quantity the rep did
-     * not enter.
+     * lines named the same are two different one-off items as far as anyone
+     * can tell, and merging them would invent a quantity nobody entered.
      *
      * An absent or unreadable quantity is one box — the field is optional on
      * the form, and a custom line always stands for at least one of

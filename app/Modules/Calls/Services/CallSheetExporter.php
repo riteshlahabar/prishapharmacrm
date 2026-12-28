@@ -84,13 +84,15 @@ class CallSheetExporter implements CallSheetExporterInterface
     }
 
     /**
-     * The products discussed, as one cell: "Paracetamol 500mg × 2". Most
-     * calls have none, which reads as a blank rather than an empty list.
+     * The products discussed, as one cell: "Paracetamol 500mg × 2; Herbal
+     * tonic × 1 (custom)". Most calls have none, which reads as a blank
+     * rather than an empty list.
      */
     private function products(CallLog $call): ?string
     {
         $lines = $call->products
-            ->map(fn (CallLogProduct $line) => "{$line->productName()} × {$line->box_qty}")
+            ->map(fn (CallLogProduct $line) => "{$line->productName()} × {$line->box_qty}"
+                .($line->isCustom() ? ' (custom)' : ''))
             ->all();
 
         return $lines === [] ? null : implode('; ', $lines);

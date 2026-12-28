@@ -2,6 +2,7 @@
 
 namespace App\Modules\Calls\Http\Requests;
 
+use App\Core\Http\Requests\Concerns\BuildsProductLines;
 use App\Modules\Calls\Enums\CallStatus;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class UpdateCallLogRequest extends FormRequest
 {
+    use BuildsProductLines;
+
     public function authorize(): bool
     {
         return true;
@@ -28,14 +31,12 @@ class UpdateCallLogRequest extends FormRequest
             'status' => ['sometimes', 'required', Rule::in(CallStatus::values())],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'follow_up_at' => ['sometimes', 'nullable', 'date', 'after:now'],
-            // Optional on every visit and every call: most are a
-            // conversation with nothing to record. A line that is sent is
-            // checked here; ProductService::priceLines is the second belt,
-            // for a product deleted between the app loading its list and
-            // posting the entry.
-            'products' => ['sometimes', 'array', 'max:50'],
-            'products.*.product_id' => ['required_with:products', 'integer', Rule::exists('products', 'id')],
-            'products.*.box_qty' => ['required_with:products', 'integer', 'min:1', 'max:100000'],
+            // Optional on every call: most are a conversation with nothing to
+            // record. ProductService::priceLines is the second belt, for a
+            // product deleted between the app loading its list and posting.
+            ...$this->productLineRules(),
+            // See `knowsCustomLines()`.
+            'custom_lines' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -43,6 +44,8 @@ class UpdateCallLogRequest extends FormRequest
     {
         return [
             'follow_up_at.after' => 'The follow-up date has to be in the future.',
+            ...$this->productLineMessages(),
+            'products.*.amount.max' => 'An amount cannot be more than ₹99,999,999.',
         ];
     }
 
@@ -67,9 +70,24 @@ class UpdateCallLogRequest extends FormRequest
         // "the caller removed them all".
         if ($this->has('products')) {
             $data['products'] = $this->productLines();
+            $data['keep_custom_lines'] = ! $this->knowsCustomLines();
         }
 
         return $data;
+    }
+
+    /**
+     * Whether the app that sent these lines can show a custom one.
+     *
+     * An app from before custom items leaves such a line off its edit sheet,
+     * so the list it posts back is short by a line the caller never saw. That
+     * must not read as "she removed it". The app that does show them says so
+     * with `custom_lines: true`, or by posting a custom row.
+     */
+    private function knowsCustomLines(): bool
+    {
+        return $this->boolean('custom_lines')
+            || collect($this->productLines())->contains(fn (array $row) => $row['name'] !== '');
     }
 
     /**
@@ -82,24 +100,6 @@ class UpdateCallLogRequest extends FormRequest
         $value = $this->input('follow_up_at');
 
         return $value ? Carbon::parse($value)->setTimezone(config('app.timezone')) : null;
-    }
-
-    /**
-     * The product lines, as the apps post them. Shape only — pricing and
-     * de-duplication are the Products module's job.
-     *
-     * @return array<int, array{product_id: int, box_qty: int}>
-     */
-    private function productLines(): array
-    {
-        return collect($this->input('products', []))
-            ->filter(fn ($row) => is_array($row))
-            ->map(fn (array $row) => [
-                'product_id' => (int) ($row['product_id'] ?? 0),
-                'box_qty' => (int) ($row['box_qty'] ?? 0),
-            ])
-            ->values()
-            ->all();
     }
 
     protected function prepareForValidation(): void

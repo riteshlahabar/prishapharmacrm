@@ -48,10 +48,14 @@ class CallLog extends Model
         return $this->belongsTo(Person::class, 'person_id');
     }
 
-    /** What was talked through on this call. Empty on most of them. */
+    /**
+     * What was talked through on this call. Empty on most of them. Ordered by
+     * `id`, as on a visit: a custom line's null `product_id` would otherwise
+     * be handed back first by an engine reading that index.
+     */
     public function products(): HasMany
     {
-        return $this->hasMany(CallLogProduct::class, 'call_log_id');
+        return $this->hasMany(CallLogProduct::class, 'call_log_id')->orderBy('id');
     }
 
     /** A follow-up still waiting to be made. */
