@@ -34,9 +34,9 @@
 |Visit photo·map·addr·custom| `visit-{photos,address,custom-lines}.md` |
 | Client address lines | `client-address.md` |
 | Import · export | `import-export.md` |
-| Cuba markup, layout | `ui-cuba.md` |
+| 30 Days No Visit | `no-visit-report.md` |
+| Cuba markup | `ui-{cuba,theme-patches}.md` |
 | Logos · CSS · actions | `ui-{assets,brand,actions}.md` |
-| Patches to Cuba | `ui-theme-patches.md` |
 | Envelope, errors | `api/v1-common.md` |
 | App login, endpoints | `api/v1-{auth,mr,telecaller}.md` |
 | Clients · products API | `api/v1-{clients,products}*.md` |
@@ -44,4 +44,4 @@
 | Base classes | `app/Core/` |
 | 403 vs 404 | `authorization.md` |
 | Module registry | `config/modules.php` |
-| Older session log | `history/` |
+| Older log | `history/` |

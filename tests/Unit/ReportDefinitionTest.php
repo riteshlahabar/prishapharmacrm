@@ -16,7 +16,7 @@ class ReportDefinitionTest extends TestCase
     {
         // 'region' (Region rollup) was retired with region.
         $this->assertSame(
-            ['daily-activity', 'mr', 'telecaller', 'coverage', 'follow-ups', 'register'],
+            ['daily-activity', 'mr', 'telecaller', 'coverage', '30-days-no-visit', 'follow-ups', 'register'],
             ReportDefinition::slugs(),
         );
     }

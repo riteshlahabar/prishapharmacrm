@@ -10,7 +10,7 @@ person. Routes are `clients.*`; the permissions stay `persons.*`.
 | admin CRUD at `/clients` | `Http/Controllers/Web/PersonController` | ✅ |
 | policy | `Policies/PersonPolicy.php` | ✅ |
 | assign MR + telecaller | `Services/PersonService.php` | ✅ |
-| filters | `Repositories/EloquentPersonRepository.php` | ✅ |
+| filters, idle | `Repositories/EloquentPersonRepository.php` | ✅ |
 | API list, both apps | `Http/Controllers/Api/PersonController` | ✅ |
 | app add + edit | `Services/PersonService.php` | ✅ |
 | standard address | `Requests/Concerns/BuildsAddress` | ✅ |
