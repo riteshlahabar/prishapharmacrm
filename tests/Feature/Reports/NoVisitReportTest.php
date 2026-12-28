@@ -219,7 +219,10 @@ class NoVisitReportTest extends TestCase
     {
         $admin = $this->admin();
 
-        foreach (['?sort[]=name' => 'sort', '/export?format[]=csv' => 'format'] as $query => $field) {
+        foreach ([
+            '?sort[]=name' => 'sort', '/export?format[]=csv' => 'format', '?search[]=x' => 'search',
+            '?assigned_mr_id=abc' => 'assigned_mr_id', '?assigned_telecaller_id[]=1' => 'assigned_telecaller_id',
+        ] as $query => $field) {
             $this->actingAs($admin)->from(self::URL.$query)->get(self::URL.$query)
                 ->assertRedirect(self::URL)->assertSessionHasErrors($field);
         }

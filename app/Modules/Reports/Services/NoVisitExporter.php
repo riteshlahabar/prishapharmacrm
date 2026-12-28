@@ -15,7 +15,7 @@ class NoVisitExporter implements NoVisitExporterInterface
 {
     public function __construct(private readonly NoVisitServiceInterface $clients) {}
 
-    public function download(User $viewer, string $sort, SheetFormat $format): Response
+    public function download(User $viewer, array $filters, string $sort, SheetFormat $format): Response
     {
         $columns = ReportDefinition::find('30-days-no-visit')['columns'];
 
@@ -23,7 +23,7 @@ class NoVisitExporter implements NoVisitExporterInterface
             '30-days-no-visit',
             $format,
             array_column($columns, 'label'),
-            $this->cells($viewer, $sort, array_keys($columns)),
+            $this->cells($viewer, $filters, $sort, array_keys($columns)),
             // No figures here: a mobile must keep its leading zero.
             textColumns: array_keys(array_values($columns)),
         );
@@ -32,12 +32,13 @@ class NoVisitExporter implements NoVisitExporterInterface
     /**
      * A generator, so a long list is never held in memory whole.
      *
+     * @param  array<string, string>  $filters
      * @param  list<string>  $keys
      * @return iterable<int, list<mixed>>
      */
-    private function cells(User $viewer, string $sort, array $keys): iterable
+    private function cells(User $viewer, array $filters, string $sort, array $keys): iterable
     {
-        foreach ($this->clients->rows($viewer, $sort) as $row) {
+        foreach ($this->clients->rows($viewer, $filters, $sort) as $row) {
             yield array_map(fn (string $key) => $row[$key], $keys);
         }
     }

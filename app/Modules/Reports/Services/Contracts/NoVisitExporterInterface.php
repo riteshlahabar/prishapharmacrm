@@ -9,6 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 /** The 30 Days No Visit report as a .csv, .xlsx or .xls download. */
 interface NoVisitExporterInterface
 {
-    /** Every row, not only the page on screen. */
-    public function download(User $viewer, string $sort, SheetFormat $format): Response;
+    /**
+     * Every matching row, not only the page on screen.
+     *
+     * @param  array<string, string>  $filters
+     */
+    public function download(User $viewer, array $filters, string $sort, SheetFormat $format): Response;
 }

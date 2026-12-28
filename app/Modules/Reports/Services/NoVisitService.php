@@ -23,27 +23,30 @@ class NoVisitService implements NoVisitServiceInterface
 
     public function __construct(private readonly PersonServiceInterface $persons) {}
 
-    public function page(User $viewer, string $sort, int $perPage): LengthAwarePaginator
+    public function page(User $viewer, array $filters, string $sort, int $perPage): LengthAwarePaginator
     {
         return $this->persons
-            ->paginateForUser($viewer, $this->filters($sort), $perPage)
+            ->paginateForUser($viewer, $this->only($filters, $sort), $perPage)
             ->through($this->row(...));
     }
 
-    public function rows(User $viewer, string $sort): iterable
+    public function rows(User $viewer, array $filters, string $sort): iterable
     {
         return $this->persons
-            ->streamForUser($viewer, $this->filters($sort))
+            ->streamForUser($viewer, $this->only($filters, $sort))
             ->map($this->row(...));
     }
 
     /**
+     * The report's own conditions go last, so no filter can lift them.
+     *
      * Times are stored as Asia/Kolkata clock times (config/app.php), so
      * `today()` is the Indian day with nothing to convert.
      */
-    private function filters(string $sort): array
+    private function only(array $filters, string $sort): array
     {
         return [
+            ...$filters,
             'status' => 'active',
             'idle_since' => Carbon::today()->subDays(self::DAYS)->toDateString(),
             'sort' => $sort,
